@@ -1,0 +1,38 @@
+// Gradle-Plugins fuer dieses Projekt auswaehlen
+plugins {
+    // Java-Applikation bauen
+    id 'application'
+
+    // Plugin fuer JavaFX-Projekte
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+application {
+// Paketpfad und Namen Ihrer "main"-Klasse, bitte ggf. anpassen
+    mainClass = "de.hsrm.mi.taschenrechner.TaschenrechnerApp"
+}
+
+// Verwendung des FX-Plugins: FX-Version und Module wuenschen
+javafx {
+    version = "21"
+    modules = [ 'javafx.controls', 'javafx.fxml' ]
+}
+
+// Zusaetzlich benuetigte Abhaengigkeiten
+dependencies {
+    // wir brauchen dieses jython-standalone-Jar in Version 2.7.4
+    implementation 'org.python:jython-standalone:2.7.4'
+}
+
+// Abhaengigkeiten herunterladen von... 
+repositories {
+    mavenCentral()
+}
+
+
