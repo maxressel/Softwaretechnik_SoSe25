@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="Lf7Mvtt3pUpaFCKvckqY" name="Page-1">
-        <mxGraphModel dx="408" dy="565" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+        <mxGraphModel dx="630" dy="874" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -26,7 +26,7 @@
                     <mxGeometry x="460" y="70" width="150" height="170" as="geometry"/>
                 </mxCell>
                 <mxCell id="8" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" parent="1" vertex="1">
-                    <mxGeometry x="530" y="230" width="10" height="70" as="geometry"/>
+                    <mxGeometry x="530" y="230" width="10" height="210" as="geometry"/>
                 </mxCell>
                 <mxCell id="9" value="addToGrundriss()" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" parent="1" target="8" edge="1">
                     <mxGeometry x="0.0021" width="80" relative="1" as="geometry">
@@ -85,9 +85,9 @@
                         <mxPoint x="545" y="289.9165217391304" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="20" value="addToGrundriss()" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" parent="1" target="14" edge="1" source="6">
+                <mxCell id="20" value="addObject()" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" parent="1" target="14" edge="1">
                     <mxGeometry x="0.0021" width="80" relative="1" as="geometry">
-                        <mxPoint x="430" y="340" as="sourcePoint"/>
+                        <mxPoint x="540" y="340" as="sourcePoint"/>
                         <mxPoint x="730" y="340" as="targetPoint"/>
                         <mxPoint as="offset"/>
                     </mxGeometry>
