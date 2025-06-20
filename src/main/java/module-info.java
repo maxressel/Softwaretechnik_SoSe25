@@ -6,5 +6,5 @@ module app {
   
     // export javafx.application.Application implementation's package
     // to at least javafx.graphics
-    exports de.hsrm.mi.taschenrechner to javafx.graphics;
+    exports de.hsrm.mi.raumplaner to javafx.graphics;
   }

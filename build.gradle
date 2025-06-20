@@ -15,7 +15,7 @@ java {
 
 application {
 // Paketpfad und Namen Ihrer "main"-Klasse, bitte ggf. anpassen
-    mainClass = "de.hsrm.mi.taschenrechner.TaschenrechnerApp"
+    mainClass = "de.hsrm.mi.raumplaner.App"
 }
 
 // Verwendung des FX-Plugins: FX-Version und Module wuenschen
