@@ -1,5 +1,6 @@
 package de.hsrm.mi.raumplaner.ui.RaumplanerUI;
 
+import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissController;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarController;
@@ -7,7 +8,7 @@ import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarView;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuController;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuView;
 
-public class RaumplanerController {
+public class RaumplanerViewController {
     
     private RaumplanerView raumplanerView;
     private MenuBarView menuBarView;
@@ -18,7 +19,9 @@ public class RaumplanerController {
     private MoebelMenuController moebelMenuController;
     private GrundrissController grundrissController;
 
-    public RaumplanerController() {
+    private Grundriss grundriss;
+
+    public RaumplanerViewController() {
 
         menuBarController = new MenuBarController();
         moebelMenuController = new MoebelMenuController();
@@ -29,6 +32,8 @@ public class RaumplanerController {
         grundrissView = grundrissController.getGrundrissView();
 
         raumplanerView = new RaumplanerView(menuBarView, moebelMenuView, grundrissView);
+
+        grundriss = Grundriss.getInstance();
     }
 
     public RaumplanerView getRaumplanerView() {
@@ -85,6 +90,14 @@ public class RaumplanerController {
 
     public void setGrundrissController(GrundrissController grundrissController) {
         this.grundrissController = grundrissController;
+    }
+
+    public Grundriss getGrundriss() {
+        return grundriss;
+    }
+
+    public void setGrundriss(Grundriss grundriss) {
+        this.grundriss = grundriss;
     }
 
     
