@@ -1,5 +1,7 @@
 package de.hsrm.mi.raumplaner.ui.GrundrissUI;
 
-public class GrundrissView {
+import javafx.scene.layout.Pane;
+
+public class GrundrissView extends Pane{
 
 }
