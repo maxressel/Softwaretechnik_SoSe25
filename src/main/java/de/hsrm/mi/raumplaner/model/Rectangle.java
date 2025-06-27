@@ -4,6 +4,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 
+/**
+ * Basisklasse für Grundriss, Möbelstücke und Möbelstückschablonen
+ */
 public class Rectangle{
     protected String name;
     protected int stackability;

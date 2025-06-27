@@ -1,5 +1,8 @@
 package de.hsrm.mi.raumplaner.model;
 
+/**
+ * Position für die konkrete Platzierung von Möbelstücken
+ */
 public class Position {
     private int x;
     private int y;
