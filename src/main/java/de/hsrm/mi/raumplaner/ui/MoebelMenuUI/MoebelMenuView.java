@@ -1,5 +1,7 @@
 package de.hsrm.mi.raumplaner.ui.MoebelMenuUI;
 
-public class MoebelMenuView {
+import javafx.scene.layout.VBox;
+
+public class MoebelMenuView extends VBox{
     
 }
