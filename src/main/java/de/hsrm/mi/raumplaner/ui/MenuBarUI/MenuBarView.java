@@ -8,40 +8,42 @@ import javafx.scene.layout.VBox;
 
 public class MenuBarView extends HBox{
     
-    private HBox leftSide;
-    private VBox importExport;
-    private VBox undoRedo;
+    private final HBox leftSide;
+    private final VBox importExport;
+    private final VBox undoRedo;
 
-    private Button exportButton;
-    private Button importButton;
-    private Button undoButton;
-    private Button redoButton;
+    private final Button exportButton;
+    private final Button importButton;
+    private final Button undoButton;
+    private final Button redoButton;
 
-    private HBox rightSideGrundriss;
-    private HBox rightSideSelectedObject;
-
-    private VBox lanegeBreiteGrundriss;
-    private VBox laengeBreiteSelectedObject;
-
-    private HBox laengeGrundrissHBox;
-    private HBox breiteGrundrissHBox;
-
-    private HBox laengeSelectedObjectHBox;
-    private HBox breiteSelectedObjectHBox;
-    private HBox winkelSelectedObjectHBox;
-
-    private TextField laengeText;
-    private TextField laengeWertText;
-    private TextField breiteText;
-    private TextField breiteWertText;
-    private TextField grundriss;
-    private TextField cm;
-    private TextField winkelText;
-    private TextField moebelName;
-
-    private Label breiteLabel;
+    //Grundriss
+    private HBox grundrissRow;
+    private Label grundrissLabel;
     private Label laengeLabel;
+    private TextField laengeField;
+    private Label cmLabel1;
+    private Label breiteLabel;
+    private TextField breiteField;
+    private Label cmLabel2;
+
+    //Objekt
+    private HBox objektRow1;
+    private Label objektLabel;
+    private Label objLaengeLabel;
+    private TextField objLaengeField;
+    private Label objCmLabel1;
     private Label winkelLabel;
+    private TextField winkelField;
+    private Label gradLabel;
+
+    private HBox objektRow2;
+    private Label objBreiteLabel;
+    private TextField objBreiteField;
+    private Label objCmLabel2;
+
+    private VBox objectSelected;
+
 
     public MenuBarView() {
         //linke Seite
@@ -50,55 +52,60 @@ public class MenuBarView extends HBox{
 
         leftSide = new HBox();
 
-        undoRedo.getChildren().addAll(undoButton, redoButton);
-        importExport.getChildren().addAll(importButton, exportButton);
-
-        leftSide.getChildren().addAll(undoRedo, importExport);
-
-        //rechte Seite -> wird austauschbar
-        rightSideGrundriss = new HBox();
-        rightSideSelectedObject = new HBox();
-
-        lanegeBreiteGrundriss = new VBox();
-        laengeBreiteSelectedObject = new VBox();
-
-        laengeGrundrissHBox = new HBox();
-        breiteGrundrissHBox = new HBox();
-        laengeSelectedObjectHBox = new HBox();
-        breiteSelectedObjectHBox = new HBox();
-
         exportButton = new Button("export");
         importButton = new Button("import");
         undoButton = new Button("undo");
         redoButton = new Button("redo");
 
-        grundriss = new TextField("Grundriss: ");
-        laengeText = new TextField("Länge: ");
-        breiteText = new TextField("Breite: ");
-        winkelText = new TextField("Winkel: ");
-        cm = new TextField("cm");
-        laengeWertText = new TextField("500");
-        breiteWertText = new TextField("800");
-        moebelName = new TextField("MoebelName: ");
+        undoRedo.getChildren().addAll(undoButton, redoButton);
+        importExport.getChildren().addAll(importButton, exportButton);
 
-        laengeLabel = new Label();
-        breiteLabel = new Label();
-        winkelLabel = new Label();
+        leftSide.getChildren().addAll(undoRedo, importExport);
 
-        laengeGrundrissHBox.getChildren().addAll(laengeText, laengeWertText);
-        breiteGrundrissHBox.getChildren().addAll(breiteText, breiteWertText);
+        grundrissRow = new HBox(10);
+        grundrissLabel = new Label("Grundriss:");
+        laengeLabel = new Label("Länge:");
+        laengeField = new TextField();
+        cmLabel1 = new Label("cm");
+        breiteLabel = new Label("Breite:");
+        breiteField = new TextField();
+        cmLabel2 = new Label("cm");
 
-        laengeSelectedObjectHBox.getChildren().addAll(laengeText, laengeLabel);
-        breiteSelectedObjectHBox.getChildren().addAll(breiteText, breiteLabel);
-        winkelSelectedObjectHBox.getChildren().addAll(winkelText, winkelLabel);
+        grundrissRow.getChildren().addAll(
+                grundrissLabel,
+                laengeLabel, laengeField, cmLabel1,
+                breiteLabel, breiteField, cmLabel2
+        );
 
-        lanegeBreiteGrundriss.getChildren().addAll(laengeGrundrissHBox, breiteGrundrissHBox);
-        laengeBreiteSelectedObject.getChildren().addAll(laengeSelectedObjectHBox, breiteSelectedObjectHBox);
+        objektRow1 = new HBox(10);
+        objektLabel = new Label("Stuhl:");
+        objLaengeLabel = new Label("Länge:");
+        objLaengeField = new TextField();
+        objCmLabel1 = new Label("cm");
+        winkelLabel = new Label("Winkel:");
+        winkelField = new TextField();
+        gradLabel = new Label("°");
 
-        rightSideGrundriss.getChildren().addAll(grundriss, laengeBreiteSelectedObject);
-        rightSideSelectedObject.getChildren().addAll(moebelName, laengeBreiteSelectedObject, winkelSelectedObjectHBox);
+        objektRow1.getChildren().addAll(
+                objektLabel,
+                objLaengeLabel, objLaengeField, objCmLabel1,
+                winkelLabel, winkelField, gradLabel
+        );
 
-        this.getChildren().addAll(leftSide, rightSideGrundriss);
+        objektRow2 = new HBox(10);
+        objBreiteLabel = new Label("Breite:");
+        objBreiteField = new TextField();
+        objCmLabel2 = new Label("cm");
+
+        objektRow2.getChildren().addAll(
+                new Label(" "),
+                objBreiteLabel, objBreiteField, objCmLabel2
+        );
+
+        objectSelected = new VBox();
+        objectSelected.getChildren().addAll(objektRow1, objektRow2);
+
+        this.getChildren().addAll(leftSide, objectSelected);
     }
 
     
