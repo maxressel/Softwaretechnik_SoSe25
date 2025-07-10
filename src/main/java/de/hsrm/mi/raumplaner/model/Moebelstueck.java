@@ -1,10 +1,8 @@
 package de.hsrm.mi.raumplaner.model;
 
-import java.io.File;
 import java.nio.file.Path;
 
-public class Moebelstueck extends Rectangle{ //zuerst noch die schablone erstellen und dann davon erben
-
+public class Moebelstueck extends Rectangle{ 
     private Position position;
 
     public Moebelstueck(String name, int stackability, int breite, int laenge, Path icon, Position position) {
@@ -19,8 +17,5 @@ public class Moebelstueck extends Rectangle{ //zuerst noch die schablone erstell
     public void setPosition(Position position) {
         this.position = position;
     }
-    
-
-  
 
 }
