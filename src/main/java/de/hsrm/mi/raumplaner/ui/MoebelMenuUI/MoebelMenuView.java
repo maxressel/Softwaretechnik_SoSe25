@@ -3,6 +3,7 @@ package de.hsrm.mi.raumplaner.ui.MoebelMenuUI;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public class MoebelMenuView extends VBox{
@@ -20,6 +21,12 @@ public class MoebelMenuView extends VBox{
 
     Button newMoebelButton;
     Label newMoebelLabel;
+
+    VBox tischBox;
+    VBox stuhlBox;
+    VBox bettBox;
+    VBox newMoebelBox;
+
     public MoebelMenuView() {
 
         moebelMenuHeader = new VBox();
@@ -30,26 +37,24 @@ public class MoebelMenuView extends VBox{
         moebelMenuGrid.setHgap(10); 
         moebelMenuGrid.setVgap(10);
 
-        tischButton = new Button("Tisch");
-        tischLabel = new Label("Tisch");
-        moebelMenuGrid.add(tischButton, 0, 0);
-        moebelMenuGrid.add(tischLabel, 0, 1);
+        tischBox = new VBox(5, tischButton = new Button("Tisch"), tischLabel = new Label("Tisch \n 200x100"));
 
-        stuhlButton = new Button("Stuhl");
-        stuhlLabel = new Label("Stuhl");
-        moebelMenuGrid.add(stuhlButton, 1, 0);
-        moebelMenuGrid.add(stuhlLabel, 1, 1);
+        stuhlBox = new VBox(5, stuhlButton = new Button("Stuhl"), stuhlLabel = new Label("Stuhl \n 50x50"));
 
-        bettButton = new Button("Bett");
-        bettLabel = new Label("Bett");
-        moebelMenuGrid.add(bettButton, 2, 0);
-        moebelMenuGrid.add(bettLabel, 2, 1);
+        bettBox = new VBox(5, bettButton = new Button("Bett"), bettLabel = new Label("Bett \n 200x100"));
+        
+        newMoebelBox = new VBox(5, newMoebelButton = new Button("+"), newMoebelLabel = new Label("Neues Möbelstück"));
 
-        newMoebelButton = new Button("+");
-        newMoebelLabel = new Label("Neues Möbelstück");
-        moebelMenuGrid.add(newMoebelButton, 3, 0);
-        moebelMenuGrid.add(newMoebelLabel, 3, 1);
+        VBox.setVgrow(moebelMenuGrid, Priority.ALWAYS);
 
+        //VBoxes zwei spaltig anordnen
+        moebelMenuGrid.add(tischBox, 0, 0);
+        moebelMenuGrid.add(stuhlBox, 1, 0);
+        moebelMenuGrid.add(bettBox, 0, 1);
+        moebelMenuGrid.add(newMoebelBox, 1, 1);
+        
+
+        this.setStyle("-fx-border-color: transparent transparent transparent black; -fx-border-width: 0 0 0 2px; -fx-padding: 10px;");
         this.getChildren().addAll(moebelMenuHeader, moebelMenuGrid);
     }
     
