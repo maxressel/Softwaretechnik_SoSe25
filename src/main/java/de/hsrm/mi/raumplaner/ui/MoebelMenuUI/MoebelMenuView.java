@@ -1,5 +1,6 @@
 package de.hsrm.mi.raumplaner.ui.MoebelMenuUI;
 
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
@@ -32,18 +33,21 @@ public class MoebelMenuView extends VBox{
         moebelMenuHeader = new VBox();
         moebelMenuLabel = new Label("Möbel Menü");
         moebelMenuHeader.getChildren().add(moebelMenuLabel);
+        moebelMenuHeader.getStyleClass().add("moebel-menu-header");
+        moebelMenuHeader.setAlignment(Pos.CENTER);
+        
 
         GridPane moebelMenuGrid = new GridPane();
         moebelMenuGrid.setHgap(10); 
         moebelMenuGrid.setVgap(10);
 
-        tischBox = new VBox(5, tischButton = new Button("Tisch"), tischLabel = new Label("Tisch \n 200x100"));
+        tischBox = new VBox(5, tischButton = new Button("Tisch"), tischLabel = new Label("Tisch\n200x100"));
 
-        stuhlBox = new VBox(5, stuhlButton = new Button("Stuhl"), stuhlLabel = new Label("Stuhl \n 50x50"));
+        stuhlBox = new VBox(5, stuhlButton = new Button("Stuhl"), stuhlLabel = new Label("Stuhl\n50x50"));
 
-        bettBox = new VBox(5, bettButton = new Button("Bett"), bettLabel = new Label("Bett \n 200x100"));
+        bettBox = new VBox(5, bettButton = new Button("Bett"), bettLabel = new Label("Bett\n200x100"));
         
-        newMoebelBox = new VBox(5, newMoebelButton = new Button("+"), newMoebelLabel = new Label("Neues Möbelstück"));
+        newMoebelBox = new VBox(5, newMoebelButton = new Button("+"), newMoebelLabel = new Label("Neues\nMöbelstück"));
 
         VBox.setVgrow(moebelMenuGrid, Priority.ALWAYS);
 
@@ -53,9 +57,9 @@ public class MoebelMenuView extends VBox{
         moebelMenuGrid.add(bettBox, 0, 1);
         moebelMenuGrid.add(newMoebelBox, 1, 1);
         
-
-        this.setStyle("-fx-border-color: transparent transparent transparent black; -fx-border-width: 0 0 0 2px; -fx-padding: 10px;");
         this.getChildren().addAll(moebelMenuHeader, moebelMenuGrid);
+        this.getStyleClass().add("moebel-menu-view");
+        this.setSpacing(20);
     }
     
 }
