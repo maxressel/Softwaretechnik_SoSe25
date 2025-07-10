@@ -24,7 +24,7 @@ public class RaumplanerView extends BorderPane{
 
         this.setTop(leftSide);
         this.setRight(moebelMenuView);
-        this.setBottom(grundrissView);
+        this.setCenter(grundrissView);
     }
 
     public MenuBarView getMenuBarView() {

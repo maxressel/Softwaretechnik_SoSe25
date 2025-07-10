@@ -41,13 +41,13 @@ public class MoebelMenuView extends VBox{
         moebelMenuGrid.setHgap(10); 
         moebelMenuGrid.setVgap(10);
 
-        tischBox = new VBox(5, tischButton = new Button("Tisch"), tischLabel = new Label("Tisch \n 200x100"));
+        tischBox = new VBox(5, tischButton = new Button("Tisch"), tischLabel = new Label("Tisch\n200x100"));
 
-        stuhlBox = new VBox(5, stuhlButton = new Button("Stuhl"), stuhlLabel = new Label("Stuhl \n 50x50"));
+        stuhlBox = new VBox(5, stuhlButton = new Button("Stuhl"), stuhlLabel = new Label("Stuhl\n50x50"));
 
-        bettBox = new VBox(5, bettButton = new Button("Bett"), bettLabel = new Label("Bett \n 200x100"));
+        bettBox = new VBox(5, bettButton = new Button("Bett"), bettLabel = new Label("Bett\n200x100"));
         
-        newMoebelBox = new VBox(5, newMoebelButton = new Button("+"), newMoebelLabel = new Label("Neues Möbelstück"));
+        newMoebelBox = new VBox(5, newMoebelButton = new Button("+"), newMoebelLabel = new Label("Neues\nMöbelstück"));
 
         VBox.setVgrow(moebelMenuGrid, Priority.ALWAYS);
 

@@ -3,6 +3,7 @@ package de.hsrm.mi.raumplaner.ui.MenuBarUI;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -28,7 +29,7 @@ public class MenuBarView extends HBox{
     private Label cmLabel2;
 
     //Objekt
-    private HBox objektRow1;
+    private GridPane objectGrid;
     private Label objektLabel;
     private Label objLaengeLabel;
     private TextField objLaengeField;
@@ -37,7 +38,6 @@ public class MenuBarView extends HBox{
     private TextField winkelField;
     private Label gradLabel;
 
-    private HBox objektRow2;
     private Label objBreiteLabel;
     private TextField objBreiteField;
     private Label objCmLabel2;
@@ -58,7 +58,9 @@ public class MenuBarView extends HBox{
         redoButton = new Button("redo");
 
         undoRedo.getChildren().addAll(undoButton, redoButton);
+        undoRedo.setSpacing(10);
         importExport.getChildren().addAll(importButton, exportButton);
+        importExport.setSpacing(10);
 
         leftSide.getChildren().addAll(undoRedo, importExport);
         leftSide.setSpacing(10);
@@ -73,13 +75,17 @@ public class MenuBarView extends HBox{
         breiteField = new TextField();
         cmLabel2 = new Label("cm");
 
+        objectGrid = new GridPane();
+        objectGrid.setHgap(10);
+        objectGrid.setVgap(5);
+
+
         grundrissRow.getChildren().addAll(
                 grundrissLabel,
                 laengeLabel, laengeField, cmLabel1,
                 breiteLabel, breiteField, cmLabel2
         );
 
-        objektRow1 = new HBox(10);
         objektLabel = new Label("Stuhl:");
         objLaengeLabel = new Label("Länge:");
         objLaengeField = new TextField();
@@ -88,26 +94,36 @@ public class MenuBarView extends HBox{
         winkelField = new TextField();
         gradLabel = new Label("°");
 
-        objektRow1.getChildren().addAll(
-                objektLabel,
-                objLaengeLabel, objLaengeField, objCmLabel1,
-                winkelLabel, winkelField, gradLabel
-        );
+        winkelField.setPrefWidth(80);
+        laengeField.setPrefWidth(80);
+        breiteField.setPrefWidth(80);
 
-        objektRow2 = new HBox(10);
+        // Erste Zeile
+        objectGrid.add(objektLabel, 0, 0);
+        objectGrid.add(objLaengeLabel, 1, 0);
+        objectGrid.add(objLaengeField, 2, 0);
+        objectGrid.add(objCmLabel1, 3, 0);
+        objectGrid.add(winkelLabel, 4, 0);
+        objectGrid.add(winkelField, 5, 0);
+        objectGrid.add(gradLabel, 6, 0);
+
         objBreiteLabel = new Label("Breite:");
         objBreiteField = new TextField();
         objCmLabel2 = new Label("cm");
 
-        objektRow2.getChildren().addAll(
-                new Label(" "),
-                objBreiteLabel, objBreiteField, objCmLabel2
-        );
+        objLaengeField.setPrefWidth(80);
+        objBreiteField.setPrefWidth(80);
+
+        // Zweite Zeile
+        objectGrid.add(objBreiteLabel, 1, 1);
+        objectGrid.add(objBreiteField, 2, 1);
+        objectGrid.add(objCmLabel2, 3, 1);
 
         objectSelected = new VBox();
-        objectSelected.getChildren().addAll(objektRow1, objektRow2);
+        objectSelected.getChildren().addAll(objectGrid);
 
         this.getChildren().addAll(leftSide, objectSelected);
+        this.setSpacing(10);
         this.getStyleClass().add("menu-bar-view");
     }
 }

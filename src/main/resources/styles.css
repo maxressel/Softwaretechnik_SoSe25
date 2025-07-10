@@ -20,6 +20,5 @@
 .menu-bar-left-side{
     -fx-border-color: transparent black transparent transparent;
     -fx-border-width: 0 1px 0px 0;
-    -fx-padding: 5px;
-    -fx-margin: 0 15px 0 0;
+    -fx-padding: 0px 10px 0px 0px;
 }
