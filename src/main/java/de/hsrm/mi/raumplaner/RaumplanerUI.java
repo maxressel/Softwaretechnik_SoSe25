@@ -12,7 +12,7 @@ public class RaumplanerUI extends Application{
         RaumplanerViewController raumplanerController = new RaumplanerViewController();
         Scene scene = new Scene(raumplanerController.getRaumplanerView());
         primaryStage.setScene(scene);
-        primaryStage.setTitle("BITTE MEHR RAM DOWNLOADEN");
+        primaryStage.setTitle("BITTE NMEHR RAM DOWNLOADEN");
         primaryStage.show();
     }
     

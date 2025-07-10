@@ -22,8 +22,9 @@ public class RaumplanerView extends BorderPane{
         leftSide = new VBox();
         leftSide.getChildren().addAll(menuBarView, grundrissView);
 
-        this.setLeft(leftSide);
+        this.setTop(leftSide);
         this.setRight(moebelMenuView);
+        this.setBottom(grundrissView);
     }
 
     public MenuBarView getMenuBarView() {
