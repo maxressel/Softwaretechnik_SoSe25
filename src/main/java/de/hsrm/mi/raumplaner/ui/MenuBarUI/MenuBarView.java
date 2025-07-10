@@ -61,6 +61,8 @@ public class MenuBarView extends HBox{
         importExport.getChildren().addAll(importButton, exportButton);
 
         leftSide.getChildren().addAll(undoRedo, importExport);
+        leftSide.setSpacing(10);
+        leftSide.getStyleClass().add("menu-bar-left-side");
 
         grundrissRow = new HBox(10);
         grundrissLabel = new Label("Grundriss:");
@@ -106,8 +108,6 @@ public class MenuBarView extends HBox{
         objectSelected.getChildren().addAll(objektRow1, objektRow2);
 
         this.getChildren().addAll(leftSide, objectSelected);
+        this.getStyleClass().add("menu-bar-view");
     }
-
-    
-
 }

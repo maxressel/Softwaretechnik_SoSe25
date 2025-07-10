@@ -11,6 +11,7 @@ public class RaumplanerUI extends Application{
     public void start(Stage primaryStage) throws Exception {
         RaumplanerViewController raumplanerController = new RaumplanerViewController();
         Scene scene = new Scene(raumplanerController.getRaumplanerView());
+        scene.getStylesheets().add(getClass().getResource("/styles.css").toExternalForm());
         primaryStage.setScene(scene);
         primaryStage.setTitle("BITTE MEHR RAM DOWNLOADEN");
         primaryStage.show();

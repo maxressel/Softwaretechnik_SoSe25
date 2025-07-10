@@ -1,5 +1,6 @@
 package de.hsrm.mi.raumplaner.ui.MoebelMenuUI;
 
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
@@ -32,6 +33,9 @@ public class MoebelMenuView extends VBox{
         moebelMenuHeader = new VBox();
         moebelMenuLabel = new Label("Möbel Menü");
         moebelMenuHeader.getChildren().add(moebelMenuLabel);
+        moebelMenuHeader.getStyleClass().add("moebel-menu-header");
+        moebelMenuHeader.setAlignment(Pos.CENTER);
+        
 
         GridPane moebelMenuGrid = new GridPane();
         moebelMenuGrid.setHgap(10); 
@@ -53,9 +57,9 @@ public class MoebelMenuView extends VBox{
         moebelMenuGrid.add(bettBox, 0, 1);
         moebelMenuGrid.add(newMoebelBox, 1, 1);
         
-
-        this.setStyle("-fx-border-color: transparent transparent transparent black; -fx-border-width: 0 0 0 2px; -fx-padding: 10px;");
         this.getChildren().addAll(moebelMenuHeader, moebelMenuGrid);
+        this.getStyleClass().add("moebel-menu-view");
+        this.setSpacing(20);
     }
     
 }
