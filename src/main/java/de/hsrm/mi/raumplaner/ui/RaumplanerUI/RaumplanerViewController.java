@@ -1,5 +1,7 @@
 package de.hsrm.mi.raumplaner.ui.RaumplanerUI;
 
+import java.util.Random;
+
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
@@ -40,7 +42,11 @@ public class RaumplanerViewController {
         raumplanerView = new RaumplanerView(menuBarView, moebelMenuView, grundrissView);
 
         // TESTING TESTING
-        addMoebelstueck(new Moebelstueck("Möbel 1", 100, 100, 200, null, new Position(0, 0)));
+        Random random = new Random();
+        for (int i = 0; i < 3; i++) {
+            addMoebelstueck(new Moebelstueck("Möbel " + (i + 1), 100, random.nextInt(100, 300), random.nextInt(100, 300),
+                    null, new Position(0, 0)));
+        }
     }
 
     /**

@@ -9,23 +9,25 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Paint;
 
+/**
+ * Übergeordnete View, welche alle Möbel sowie den Grundriss beinhaltet
+ */
 public class GrundrissView extends Pane {
 
     private List<RectangleView> rectangles;
 
     public GrundrissView(Grundriss grundriss) {
-        getChildren().add(new Label("Grundriss"));
         rectangles = new ArrayList<>();
-        // rectangles = Arrays.asList(
-        // new RectangleView(new Rectangle("Rectangle", 100, 100, 50, null),
-        // Paint.valueOf("#ff5555")),
-        // new RectangleView(new Rectangle("Rectangle 🐄", 50, 50, 50, null),
-        // Paint.valueOf("#55ff55")));
+        Label label = new Label("Grundriss"); // oben links label
+        label.toFront();
+        getChildren().add(label);
 
-        RectangleView grundrissView = new RectangleView(grundriss, Paint.valueOf("#222222"));
+        RectangleView grundrissView = new RectangleView(grundriss, Paint.valueOf("#AAAABB"));
         grundrissView.setDraggable(false); // Grundriss nicht draggable
         addRectangleView(grundrissView);
         refresh();
+
+        // this.widthProperty() // TODO Resizing von grundriss und Möbelstücken
     }
 
     public void addRectangleView(RectangleView rectangleView) {
@@ -34,7 +36,7 @@ public class GrundrissView extends Pane {
     }
 
     public void refresh() {
-        getChildren().removeIf(e -> true); // todo
+        this.getChildren().clear();
         getChildren().addAll(rectangles);
     }
 }

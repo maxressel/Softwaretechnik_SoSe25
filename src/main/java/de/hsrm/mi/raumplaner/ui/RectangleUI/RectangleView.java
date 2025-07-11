@@ -4,9 +4,12 @@ import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import javafx.scene.control.Label;
+import javafx.scene.effect.BlurType;
+import javafx.scene.effect.InnerShadow;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 
 public class RectangleView extends Pane {
@@ -19,7 +22,9 @@ public class RectangleView extends Pane {
         setBackground(Background.fill(paint));
         setPrefWidth(rectangle.getBreite());
         setPrefHeight(rectangle.getLaenge());
-        // getChildren().add(new Label(rectangle.getName()));
+        styleProperty().set("box-");
+        setEffect(new InnerShadow(BlurType.THREE_PASS_BOX, Color.GRAY,2,0,0,0));
+
         // StackPane Wrapper fürs Zentrieren
         Label nameLabel = new Label(rectangle.getName());
         StackPane stack = new StackPane(nameLabel);
@@ -49,11 +54,15 @@ public class RectangleView extends Pane {
                 newX = Math.max(0, Math.min(newX, parent.getWidth() - getWidth()));
                 newY = Math.max(0, Math.min(newY, parent.getHeight() - getHeight()));
             }
-
             setLayoutX(newX);
             setLayoutY(newY);
+
+            if (rectangle instanceof Moebelstueck) {
+                ((Moebelstueck) rectangle).setPosition(new Position((int) newX, (int) newY));
+            }
         });
 
+        // Initial auf Position setzen
         if (rectangle instanceof Moebelstueck) {
             Position pos = ((Moebelstueck) rectangle).getPosition();
             setLayoutX(pos.getX());
