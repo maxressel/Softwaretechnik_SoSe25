@@ -9,7 +9,7 @@ import javafx.scene.layout.VBox;
 
 public class MenuBarView extends HBox{
     
-    private final HBox leftSide;
+    private final GridPane leftSide;
     private final VBox importExport;
     private final VBox undoRedo;
 
@@ -50,20 +50,21 @@ public class MenuBarView extends HBox{
         undoRedo = new VBox();
         importExport = new VBox();
 
-        leftSide = new HBox();
+        leftSide = new GridPane();
+        leftSide.setHgap(10);
+        leftSide.setVgap(5);
 
         exportButton = new Button("export");
         importButton = new Button("import");
         undoButton = new Button("undo");
         redoButton = new Button("redo");
 
-        undoRedo.getChildren().addAll(undoButton, redoButton);
-        undoRedo.setSpacing(10);
-        importExport.getChildren().addAll(importButton, exportButton);
-        importExport.setSpacing(10);
+        leftSide.add(importButton, 0, 0);
+        leftSide.add(exportButton, 1, 0); 
 
-        leftSide.getChildren().addAll(undoRedo, importExport);
-        leftSide.setSpacing(10);
+        leftSide.add(undoButton, 0, 1);
+        leftSide.add(redoButton, 1, 1);
+
         leftSide.getStyleClass().add("menu-bar-left-side");
 
         grundrissRow = new HBox(10);
