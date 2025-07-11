@@ -1,20 +1,25 @@
 package de.hsrm.mi.raumplaner.ui.RaumplanerUI;
 
 import de.hsrm.mi.raumplaner.model.Grundriss;
+import de.hsrm.mi.raumplaner.model.Moebelstueck;
+import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissController;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarController;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarView;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuController;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuView;
+import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
+import javafx.scene.paint.Paint;
 
 public class RaumplanerViewController {
-    
+
     private RaumplanerView raumplanerView;
     private MenuBarView menuBarView;
     private MoebelMenuView moebelMenuView;
     private GrundrissView grundrissView;
-    
+
     private MenuBarController menuBarController;
     private MoebelMenuController moebelMenuController;
     private GrundrissController grundrissController;
@@ -22,6 +27,7 @@ public class RaumplanerViewController {
     private Grundriss grundriss;
 
     public RaumplanerViewController() {
+        grundriss = Grundriss.getInstance();
 
         menuBarController = new MenuBarController();
         moebelMenuController = new MoebelMenuController();
@@ -33,7 +39,22 @@ public class RaumplanerViewController {
 
         raumplanerView = new RaumplanerView(menuBarView, moebelMenuView, grundrissView);
 
-        grundriss = Grundriss.getInstance();
+        // TESTING TESTING
+        addMoebelstueck(new Moebelstueck("Möbel 1", 100, 100, 200, null, new Position(0, 0)));
+    }
+
+    /**
+     * Fügt ein Möbelstück zum Grundriss hinzu
+     * color von moebelstücken sind immer hellrot #ff5555
+     * 
+     * @param moebelstueck
+     */
+    public void addMoebelstueck(Moebelstueck moebelstueck) {
+        grundriss.getChildren().add(moebelstueck);
+        RectangleView rectangleView = new RectangleView(new Rectangle(moebelstueck.getName(),
+                moebelstueck.getStackability(), moebelstueck.getBreite(), moebelstueck.getLaenge(), null),
+                Paint.valueOf("#ff5555"));
+        grundrissView.addRectangleView(rectangleView);
     }
 
     public RaumplanerView getRaumplanerView() {
@@ -99,7 +120,5 @@ public class RaumplanerViewController {
     public void setGrundriss(Grundriss grundriss) {
         this.grundriss = grundriss;
     }
-
-    
 
 }
