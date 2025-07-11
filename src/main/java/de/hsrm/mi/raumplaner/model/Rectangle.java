@@ -4,16 +4,29 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
 /**
  * Basisklasse für Grundriss, Möbelstücke und Möbelstückschablonen
  */
-public class Rectangle{
+
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = Grundriss.class, name = "grundriss"),
+        @JsonSubTypes.Type(value = Moebelstueck.class, name = "moebelstueck")
+})
+public class Rectangle {
     protected String name;
     protected int stackability;
     protected int breite;
     protected int laenge;
     protected Path icon;
     protected Collection<Rectangle> children;
+
+    public Rectangle() {
+        children = new ArrayList<>();
+    }
 
     public Rectangle(String name, int stackability, int breite, int laenge, Path icon) {
         this.name = name;
@@ -22,6 +35,14 @@ public class Rectangle{
         this.laenge = laenge;
         this.icon = icon;
         children = new ArrayList<>();
+    }
+
+    public String getIcon() {
+        return icon != null ? icon.toString() : null;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon != null ? Path.of(icon) : null;
     }
 
     public String getName() {
@@ -62,5 +83,5 @@ public class Rectangle{
 
     public void setChildren(Collection<Rectangle> children) {
         this.children = children;
-    }   
+    }
 }

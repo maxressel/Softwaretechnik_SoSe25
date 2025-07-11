@@ -28,6 +28,7 @@ javafx {
 dependencies {
     // wir brauchen dieses jython-standalone-Jar in Version 2.7.4
     implementation 'org.python:jython-standalone:2.7.4'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
 }
 
 // Abhaengigkeiten herunterladen von... 
