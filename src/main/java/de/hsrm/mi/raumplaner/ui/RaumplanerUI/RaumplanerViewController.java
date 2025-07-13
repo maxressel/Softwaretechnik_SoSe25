@@ -60,8 +60,7 @@ public class RaumplanerViewController {
      */
     public void addMoebelstueck(Moebelstueck moebelstueck, Paint paint) {
         grundriss.getChildren().add(moebelstueck);
-        RectangleView rectangleView = new RectangleView(moebelstueck,
-                paint);
+        RectangleView rectangleView = new RectangleView(moebelstueck, paint);
         grundrissView.addRectangleView(rectangleView);
     }
 

@@ -20,6 +20,7 @@ public class SchabloneView extends VBox {
         this.schabloneBreite = breite;
         this.schabloneLaenge = laenge;
         this.paint = paint;
+        this.stackability = stackability;
         schabloneButton = new Button(name);
         schabloneNameLabel = new Label(String.format("%s\n%d x %d", schabloneName, schabloneBreite, schabloneLaenge));
         this.getChildren().addAll(schabloneButton, schabloneNameLabel);
