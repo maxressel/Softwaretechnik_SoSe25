@@ -15,7 +15,6 @@ import javafx.scene.paint.Paint;
 public class GrundrissView extends Pane {
 
     private List<RectangleView> rectangles;
-    private RectangleView selectedRectangle = null; // ausgewähltes Möbelstück
     RectangleView grundrissView;
 
     public GrundrissView(Grundriss grundriss) {
@@ -35,43 +34,15 @@ public class GrundrissView extends Pane {
     public void addRectangleView(RectangleView rectangleView) {
         rectangles.add(rectangleView);
 
-        if (rectangleView != grundrissView) {
-            rectangleView.setOnMouseClicked(event -> {
-                if(!rectangleView.wasDragged()){
-                    handleRectangleClick(rectangleView);
-                }
-            
-            });
-        }else{
-            rectangleView.setOnMouseClicked(event -> {
-                if (selectedRectangle != null) {
-                    selectedRectangle.setHighlight(false);
-                    selectedRectangle = null; // Auswahl aufheben
-                }
-            });
-        }
-
         refresh();
-    }
-
-    private void handleRectangleClick(RectangleView rectangleView) {
-        if (rectangleView == selectedRectangle) {
-            // Deselektiere das Rechteck, wenn es bereits ausgewählt ist
-            selectedRectangle.setHighlight(false);
-            selectedRectangle = null;
-        } else {
-            // Markiere das neue Rechteck
-            if (selectedRectangle != null) {
-                selectedRectangle.setHighlight(false); // Entferne Markierung vom vorherigen Rechteck
-            }
-            selectedRectangle = rectangleView;
-            selectedRectangle.setHighlight(true); // Markiere das neue Rechteck
-        }
-
     }
 
     public void refresh() {
         this.getChildren().clear();
         getChildren().addAll(rectangles);
     }
+
+    public RectangleView getGrundrissRectangleView() {
+        return grundrissView;
+    }    
 }
