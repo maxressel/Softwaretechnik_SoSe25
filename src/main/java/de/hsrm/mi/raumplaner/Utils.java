@@ -31,7 +31,6 @@ public class Utils {
             if (!isDraggable.get())
                 return;
 
-            System.out.println("mouse pressed");
             dragDelta[0] = e.getSceneX() - node.getLayoutX();
             dragDelta[1] = e.getSceneY() - node.getLayoutY();
 
@@ -44,8 +43,6 @@ public class Utils {
         node.setOnMouseDragged(e -> {
             if (!isDraggable.get())
                 return;
-
-            System.out.println("mouse dragged");
 
             double newX = e.getSceneX() - dragDelta[0];
             double newY = e.getSceneY() - dragDelta[1];
@@ -66,7 +63,6 @@ public class Utils {
         node.setOnMouseReleased(e -> {
             if (!isDraggable.get())
                 return;
-            System.out.println("mouse released");
 
             Pane parent = (Pane) node.getParent();
 
