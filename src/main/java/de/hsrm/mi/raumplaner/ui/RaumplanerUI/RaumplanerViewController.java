@@ -49,10 +49,6 @@ public class RaumplanerViewController {
                             null, new Position(0, 0)));
         }
 
-        // Listener setzen
-        grundrissController.getSelectedProperty().addListener((obs, oldVal, newVal) -> {
-            menuBarView.changeSelectedView(newVal);
-        });
     }
 
     /**
@@ -66,19 +62,10 @@ public class RaumplanerViewController {
         RectangleView rectangleView = new RectangleView(new Rectangle(moebelstueck.getName(),
                 moebelstueck.getStackability(), moebelstueck.getBreite(), moebelstueck.getLaenge(), null),
                 Paint.valueOf("#ff5555"));
+        rectangleView.getSelectedProperty().addListener((obs, oldVal, newVal) -> {
+            menuBarView.changeSelectedView(newVal, moebelstueck);
+        });
         grundrissController.addRectangle(rectangleView);
-    }
-
-    /**
-     * Wechselt die Menubar aus abhängig davon,
-     * ob ein Moebelstueck ausgewählt ist
-     * 
-     */
-    public void handleMenuBar() {
-        if(!grundrissController.isSelected()){
-
-        }
-
     }
 
     public RaumplanerView getRaumplanerView() {

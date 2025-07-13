@@ -3,6 +3,8 @@ package de.hsrm.mi.raumplaner.ui.RectangleUI;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.Rectangle;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.control.Label;
 import javafx.scene.effect.BlurType;
 import javafx.scene.effect.InnerShadow;
@@ -17,6 +19,8 @@ public class RectangleView extends Pane {
     private Rectangle rectangle;
     private boolean draggable = true;
     private boolean wasDragged = false; //Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
+    private BooleanProperty selected = new SimpleBooleanProperty(false);;
+
 
     public RectangleView(Rectangle rectangle, Paint paint) {
         this.rectangle = rectangle;
@@ -101,4 +105,13 @@ public class RectangleView extends Pane {
     public void setDraggable(boolean draggable) {
         this.draggable = draggable;
     }
+
+    public boolean isSelected() {
+        return selected.getValue();
+    }
+
+    public BooleanProperty getSelectedProperty(){
+        return selected;
+    }
+    
 }

@@ -1,5 +1,6 @@
 package de.hsrm.mi.raumplaner.ui.MenuBarUI;
 
+import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -7,8 +8,8 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-public class MenuBarView extends HBox{
-    
+public class MenuBarView extends HBox {
+
     private final GridPane leftSide;
     private final VBox importExport;
     private final VBox undoRedo;
@@ -18,7 +19,7 @@ public class MenuBarView extends HBox{
     private final Button undoButton;
     private final Button redoButton;
 
-    //Grundriss
+    // Grundriss
     private HBox grundrissRow;
     private Label grundrissLabel;
     private Label laengeLabel;
@@ -28,14 +29,14 @@ public class MenuBarView extends HBox{
     private Label breiteField;
     private Label cmLabel2;
 
-    //Objekt
+    // Objekt
     private GridPane objectGrid;
     private Label objektLabel;
     private Label objLaengeLabel;
     private TextField objLaengeField;
     private Label objCmLabel1;
     private Label winkelLabel;
-    private TextField winkelField;
+    private TextField objWinkelField;
     private Label gradLabel;
 
     private Label objBreiteLabel;
@@ -44,9 +45,8 @@ public class MenuBarView extends HBox{
 
     private VBox objectSelected;
 
-
     public MenuBarView() {
-        //linke Seite
+        // linke Seite
         undoRedo = new VBox();
         importExport = new VBox();
 
@@ -60,7 +60,7 @@ public class MenuBarView extends HBox{
         redoButton = new Button("redo");
 
         leftSide.add(importButton, 0, 0);
-        leftSide.add(exportButton, 1, 0); 
+        leftSide.add(exportButton, 1, 0);
 
         leftSide.add(undoButton, 0, 1);
         leftSide.add(redoButton, 1, 1);
@@ -80,22 +80,23 @@ public class MenuBarView extends HBox{
         objectGrid.setHgap(10);
         objectGrid.setVgap(5);
 
-
         grundrissRow.getChildren().addAll(
                 grundrissLabel,
                 laengeLabel, laengeField, cmLabel1,
-                breiteLabel, breiteField, cmLabel2
-        );
+                breiteLabel, breiteField, cmLabel2);
 
         objektLabel = new Label("Stuhl:");
         objLaengeLabel = new Label("Länge:");
         objLaengeField = new TextField();
         objCmLabel1 = new Label("cm");
+        objBreiteLabel = new Label("Breite:");
+        objBreiteField = new TextField();
+        objCmLabel2 = new Label("cm");
         winkelLabel = new Label("Winkel:");
-        winkelField = new TextField();
+        objWinkelField = new TextField();
         gradLabel = new Label("°");
 
-        winkelField.setPrefWidth(80);
+        objWinkelField.setPrefWidth(80);
         laengeField.setPrefWidth(80);
         breiteField.setPrefWidth(80);
 
@@ -105,12 +106,8 @@ public class MenuBarView extends HBox{
         objectGrid.add(objLaengeField, 2, 0);
         objectGrid.add(objCmLabel1, 3, 0);
         objectGrid.add(winkelLabel, 4, 0);
-        objectGrid.add(winkelField, 5, 0);
+        objectGrid.add(objWinkelField, 5, 0);
         objectGrid.add(gradLabel, 6, 0);
-
-        objBreiteLabel = new Label("Breite:");
-        objBreiteField = new TextField();
-        objCmLabel2 = new Label("cm");
 
         objLaengeField.setPrefWidth(80);
         objBreiteField.setPrefWidth(80);
@@ -128,15 +125,17 @@ public class MenuBarView extends HBox{
         this.getStyleClass().add("menu-bar-view");
     }
 
-    public void changeSelectedView(boolean selected){
+    public void changeSelectedView(boolean selected, Moebelstueck moebelstueck) {
         this.getChildren().removeLast(); // Entferne grundrissRow
 
-        if(selected){
+        if (selected) {
             this.getChildren().add(objectSelected);
-        }else{
+            objLaengeField.setText(String.valueOf(moebelstueck.getLaenge()));
+            objBreiteField.setText(String.valueOf(moebelstueck.getBreite()));
+            objWinkelField.setText(String.valueOf(moebelstueck.getWinkel()));
+        } else {
             this.getChildren().add(grundrissRow);
         }
-
     }
 
 }

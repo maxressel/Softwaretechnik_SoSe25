@@ -21,6 +21,7 @@ public class Rectangle {
     protected int stackability;
     protected int breite;
     protected int laenge;
+    protected double winkel;
     protected Path icon;
     protected Collection<Rectangle> children;
 
@@ -83,5 +84,16 @@ public class Rectangle {
 
     public void setChildren(Collection<Rectangle> children) {
         this.children = children;
+    }
+
+    public double getWinkel() {
+        return winkel;
+    }
+
+    public void rotate(double delta) {
+        this.winkel = (this.winkel + delta) % 360;
+        if (this.winkel < 0) {
+            this.winkel += 360;
+        }
     }
 }

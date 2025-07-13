@@ -9,16 +9,16 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public class MoebelMenuView extends VBox{
-    VBox moebelMenuHeader;
-    Label moebelMenuLabel;
+    private VBox moebelMenuHeader;
+    private Label moebelMenuLabel;
 
-    Button newMoebelButton;
-    Label newMoebelLabel;
-    VBox newMoebelBox;
+    private Button newMoebelButton;
+    private Label newMoebelLabel;
+    private VBox newMoebelBox;
 
-    MoebelSchabloneView tischSchablone;
-    MoebelSchabloneView stuhlSchablone;
-    MoebelSchabloneView bettSchablone;
+    private MoebelSchabloneView tischSchablone;
+    private MoebelSchabloneView stuhlSchablone;
+    private MoebelSchabloneView bettSchablone;
 
     private final int TESTSTACKABILITY = 100;
 

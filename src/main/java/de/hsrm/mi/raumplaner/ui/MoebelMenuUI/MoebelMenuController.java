@@ -7,13 +7,12 @@ import de.hsrm.mi.raumplaner.ui.RaumplanerUI.RaumplanerViewController;
 
 public class MoebelMenuController {
     private MoebelMenuView moebelMenuView;
-    private final Position DEFAULTPOSITION;
+    private final static Position DEFAULTPOSITION = new Position(0, 0);
     private final RaumplanerViewController rvc;
 
     public MoebelMenuController(RaumplanerViewController rvc) {
         moebelMenuView = new MoebelMenuView();
         this.rvc = rvc;
-        DEFAULTPOSITION = new Position(0, 0);
 
         //Actions für SchabloneButtons in moebelMenuView
         moebelMenuView.getTischSchablone().getSchabloneButton().setOnAction(e -> {

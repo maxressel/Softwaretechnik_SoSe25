@@ -2,14 +2,11 @@ package de.hsrm.mi.raumplaner.ui.GrundrissUI;
 
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
 
 public class GrundrissController {
 
     private GrundrissView grundrissView;
     private RectangleView selectedRectangle;
-    private BooleanProperty selected = new SimpleBooleanProperty(false);;
 
     public GrundrissController() {
         this.grundrissView = new GrundrissView(Grundriss.getInstance());
@@ -19,7 +16,7 @@ public class GrundrissController {
             // Deselektiere das aktuell ausgewählte Rechteck
             if (selectedRectangle != null) {
                 selectedRectangle.setHighlight(false);
-                selected.setValue(false);
+                selectedRectangle.getSelectedProperty().setValue(false);
                 selectedRectangle = null; // Kein Rechteck mehr ausgewählt
             }
 
@@ -44,7 +41,7 @@ public class GrundrissController {
         if (rectangleView == selectedRectangle) {
             // Deselektion: Hervorhebung entfernen
             selectedRectangle.setHighlight(false);
-            selected.setValue(false);
+            rectangleView.getSelectedProperty().setValue(false);
             selectedRectangle = null; // Kein Rechteck mehr ausgewählt
         } else {
             // Neue Auswahl: Vorheriges Rechteck deselektieren
@@ -53,7 +50,7 @@ public class GrundrissController {
             }
             // Aktuelles Rechteck hervorheben
             selectedRectangle = rectangleView;
-            selected.setValue(true);
+            rectangleView.getSelectedProperty().setValue(true);
             selectedRectangle.setHighlight(true);
         }
     }
@@ -64,14 +61,6 @@ public class GrundrissController {
 
     public void setGrundrissView(GrundrissView grundrissView) {
         this.grundrissView = grundrissView;
-    }
-
-    public boolean isSelected() {
-        return selected.getValue();
-    }
-
-    public BooleanProperty getSelectedProperty(){
-        return selected;
     }
 
     public RectangleView getSelectedRectangle() {
