@@ -22,10 +22,10 @@ public class MenuBarView extends HBox{
     private HBox grundrissRow;
     private Label grundrissLabel;
     private Label laengeLabel;
-    private TextField laengeField;
+    private Label laengeField;
     private Label cmLabel1;
     private Label breiteLabel;
-    private TextField breiteField;
+    private Label breiteField;
     private Label cmLabel2;
 
     //Objekt
@@ -70,10 +70,10 @@ public class MenuBarView extends HBox{
         grundrissRow = new HBox(10);
         grundrissLabel = new Label("Grundriss:");
         laengeLabel = new Label("Länge:");
-        laengeField = new TextField();
+        laengeField = new Label("PLATZHALTER");
         cmLabel1 = new Label("cm");
         breiteLabel = new Label("Breite:");
-        breiteField = new TextField();
+        breiteField = new Label("PLATZHALTER");
         cmLabel2 = new Label("cm");
 
         objectGrid = new GridPane();
@@ -123,8 +123,20 @@ public class MenuBarView extends HBox{
         objectSelected = new VBox();
         objectSelected.getChildren().addAll(objectGrid);
 
-        this.getChildren().addAll(leftSide, objectSelected);
+        this.getChildren().addAll(leftSide, grundrissRow);
         this.setSpacing(10);
         this.getStyleClass().add("menu-bar-view");
     }
+
+    public void changeSelectedView(boolean selected){
+        this.getChildren().removeLast(); // Entferne grundrissRow
+
+        if(selected){
+            this.getChildren().add(objectSelected);
+        }else{
+            this.getChildren().add(grundrissRow);
+        }
+
+    }
+
 }
