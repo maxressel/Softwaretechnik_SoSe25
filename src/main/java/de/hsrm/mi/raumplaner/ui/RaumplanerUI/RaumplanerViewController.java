@@ -45,7 +45,7 @@ public class RaumplanerViewController {
         Random random = new Random();
         for (int i = 0; i < 3; i++) {
             addMoebelstueck(
-                    new Moebelstueck("Möbel " + (i + 1), 100, random.nextInt(100, 300), random.nextInt(100, 300),
+                    new Moebelstueck("Möbel " + (i + 1), i, random.nextInt(100, 300), random.nextInt(100, 300),
                             null, new Position(0, 0)));
         }
 
@@ -60,8 +60,7 @@ public class RaumplanerViewController {
      */
     public void addMoebelstueck(Moebelstueck moebelstueck, Paint paint) {
         grundriss.getChildren().add(moebelstueck);
-        RectangleView rectangleView = new RectangleView(new Rectangle(moebelstueck.getName(),
-                moebelstueck.getStackability(), moebelstueck.getBreite(), moebelstueck.getLaenge(), null),
+        RectangleView rectangleView = new RectangleView(moebelstueck,
                 paint);
         grundrissView.addRectangleView(rectangleView);
         rectangleView.getSelectedProperty().addListener((obs, oldVal, newVal) -> {

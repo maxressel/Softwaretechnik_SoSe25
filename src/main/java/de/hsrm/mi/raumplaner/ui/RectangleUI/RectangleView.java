@@ -19,9 +19,8 @@ public class RectangleView extends Pane {
 
     private Rectangle rectangle;
     private boolean draggable = true;
-    private boolean wasDragged = false; //Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
+    private boolean wasDragged = false; // Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
     private BooleanProperty selected = new SimpleBooleanProperty(false);;
-
 
     public RectangleView(Rectangle rectangle, Paint paint) {
         this.rectangle = rectangle;
@@ -36,7 +35,9 @@ public class RectangleView extends Pane {
         StackPane stack = new StackPane(nameLabel);
         stack.setPrefSize(rectangle.getBreite(), rectangle.getLaenge());
         getChildren().add(stack);
-        Utils.makeDraggable(this, rectangle, () -> this.draggable);
+        if (rectangle instanceof Moebelstueck) {
+            Utils.makeDraggable(this, rectangle, () -> this.draggable);
+        }
 
         // Initial auf Position setzen
         if (rectangle instanceof Moebelstueck) {
@@ -46,7 +47,7 @@ public class RectangleView extends Pane {
         }
     }
 
-    //Umrandung von markiertem Objekt
+    // Umrandung von markiertem Objekt
     public void setHighlight(boolean highlight) {
         if (highlight) {
             setStyle("-fx-border-color: blue; -fx-border-width: 2;");
@@ -79,8 +80,8 @@ public class RectangleView extends Pane {
         return selected.getValue();
     }
 
-    public BooleanProperty getSelectedProperty(){
+    public BooleanProperty getSelectedProperty() {
         return selected;
     }
-    
+
 }
