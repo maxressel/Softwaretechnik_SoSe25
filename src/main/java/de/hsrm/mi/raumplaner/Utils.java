@@ -13,7 +13,6 @@ import javafx.scene.layout.Pane;
 public class Utils {
     private Utils() {
     }
-
     /**
      * Macht ein Pane draggable. Aktualisiert ggf. die Position im zugehörigen
      * Rectangle und überprüft beim Loslassen, ob die neue Position gültig ist.
