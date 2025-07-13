@@ -4,6 +4,8 @@ import de.hsrm.mi.raumplaner.Utils;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.Rectangle;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.control.Label;
 import javafx.scene.effect.BlurType;
 import javafx.scene.effect.InnerShadow;
@@ -17,6 +19,9 @@ public class RectangleView extends Pane {
 
     private Rectangle rectangle;
     private boolean draggable = true;
+    private boolean wasDragged = false; //Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
+    private BooleanProperty selected = new SimpleBooleanProperty(false);;
+
 
     public RectangleView(Rectangle rectangle, Paint paint) {
         this.rectangle = rectangle;
@@ -33,42 +38,20 @@ public class RectangleView extends Pane {
         getChildren().add(stack);
         Utils.makeDraggable(this, rectangle, () -> this.draggable);
 
-        // // Drag & Drop Funktion
-        // final double[] dragDelta = new double[2];
-        // setOnMousePressed(e -> {
-        // if (!draggable) {
-        // return;
-        // }
-        // dragDelta[0] = e.getSceneX() - getLayoutX();
-        // dragDelta[1] = e.getSceneY() - getLayoutY();
-        // toFront(); // Bringt das Rechteck nach vorne
-        // });
-        // setOnMouseDragged(e -> {
-        // if (!draggable) {
-        // return;
-        // }
-        // double newX = e.getSceneX() - dragDelta[0];
-        // double newY = e.getSceneY() - dragDelta[1];
-
-        // Pane parent = (Pane) getParent();
-        // if (parent != null) {
-        // // Begrenzung auf Parent-Bereich
-        // newX = Math.max(0, Math.min(newX, parent.getWidth() - getWidth()));
-        // newY = Math.max(0, Math.min(newY, parent.getHeight() - getHeight()));
-        // }
-        // setLayoutX(newX);
-        // setLayoutY(newY);
-
-        // if (rectangle instanceof Moebelstueck) {
-        // ((Moebelstueck) rectangle).setPosition(new Position((int) newX, (int) newY));
-        // }
-        // });
-
         // Initial auf Position setzen
         if (rectangle instanceof Moebelstueck) {
             Position pos = ((Moebelstueck) rectangle).getPosition();
             setLayoutX(pos.getX());
             setLayoutY(pos.getY());
+        }
+    }
+
+    //Umrandung von markiertem Objekt
+    public void setHighlight(boolean highlight) {
+        if (highlight) {
+            setStyle("-fx-border-color: blue; -fx-border-width: 2;");
+        } else {
+            setStyle("-fx-border-color: transparent; -fx-border-width: 0;");
         }
     }
 
@@ -80,6 +63,10 @@ public class RectangleView extends Pane {
         this.rectangle = rectangle;
     }
 
+    public boolean wasDragged() {
+        return wasDragged;
+    }
+
     public boolean isDraggable() {
         return draggable;
     }
@@ -87,4 +74,13 @@ public class RectangleView extends Pane {
     public void setDraggable(boolean draggable) {
         this.draggable = draggable;
     }
+
+    public boolean isSelected() {
+        return selected.getValue();
+    }
+
+    public BooleanProperty getSelectedProperty(){
+        return selected;
+    }
+    
 }

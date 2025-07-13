@@ -48,13 +48,15 @@ public class RaumplanerViewController {
                     new Moebelstueck("Möbel " + (i + 1), 100, random.nextInt(100, 300), random.nextInt(100, 300),
                             null, new Position(0, 0)));
         }
+
     }
 
     /**
      * Fügt ein Möbelstück zum Grundriss hinzu.
      * 
-     * @param paint Farbe der View im Grundriss
-     * @param moebelstueck Moebelstück, welches dem Grundstück hinzugefügt werden soll
+     * @param paint        Farbe der View im Grundriss
+     * @param moebelstueck Moebelstück, welches dem Grundstück hinzugefügt werden
+     *                     soll
      */
     public void addMoebelstueck(Moebelstueck moebelstueck, Paint paint) {
         grundriss.getChildren().add(moebelstueck);
@@ -62,11 +64,16 @@ public class RaumplanerViewController {
                 moebelstueck.getStackability(), moebelstueck.getBreite(), moebelstueck.getLaenge(), null),
                 paint);
         grundrissView.addRectangleView(rectangleView);
+        rectangleView.getSelectedProperty().addListener((obs, oldVal, newVal) -> {
+            menuBarView.changeSelectedView(newVal, moebelstueck);
+        });
+        grundrissController.addRectangle(rectangleView);
     }
 
     @Deprecated
     /**
      * default color of #ff5555
+     * 
      * @deprecated use {@link #addMoebelstueck(Moebelstueck, Paint)} instead
      * @param moebelstueck
      */

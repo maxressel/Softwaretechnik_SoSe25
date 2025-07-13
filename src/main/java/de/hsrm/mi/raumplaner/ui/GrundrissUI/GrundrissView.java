@@ -15,6 +15,7 @@ import javafx.scene.paint.Paint;
 public class GrundrissView extends Pane {
 
     private List<RectangleView> rectangles;
+    RectangleView grundrissView;
 
     public GrundrissView(Grundriss grundriss) {
         rectangles = new ArrayList<>();
@@ -22,7 +23,7 @@ public class GrundrissView extends Pane {
         label.toFront();
         getChildren().add(label);
 
-        RectangleView grundrissView = new RectangleView(grundriss, Paint.valueOf("#AAAABB"));
+        grundrissView = new RectangleView(grundriss, Paint.valueOf("#AAAABB"));
         grundrissView.setDraggable(false); // Grundriss nicht draggable
         addRectangleView(grundrissView);
         refresh();
@@ -32,6 +33,7 @@ public class GrundrissView extends Pane {
 
     public void addRectangleView(RectangleView rectangleView) {
         rectangles.add(rectangleView);
+
         refresh();
     }
 
@@ -39,4 +41,8 @@ public class GrundrissView extends Pane {
         this.getChildren().clear();
         getChildren().addAll(rectangles);
     }
+
+    public RectangleView getGrundrissRectangleView() {
+        return grundrissView;
+    }    
 }
