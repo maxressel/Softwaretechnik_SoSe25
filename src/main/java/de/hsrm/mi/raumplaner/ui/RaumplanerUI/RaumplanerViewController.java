@@ -60,13 +60,10 @@ public class RaumplanerViewController {
      */
     public void addMoebelstueck(Moebelstueck moebelstueck, Paint paint) {
         grundriss.getChildren().add(moebelstueck);
-        RectangleView rectangleView = new RectangleView(moebelstueck,
+        RectangleView rectangleView = new RectangleView(new Rectangle(moebelstueck.getName(),
+                moebelstueck.getStackability(), moebelstueck.getBreite(), moebelstueck.getLaenge(), null),
                 paint);
         grundrissView.addRectangleView(rectangleView);
-        rectangleView.getSelectedProperty().addListener((obs, oldVal, newVal) -> {
-            menuBarView.changeSelectedView(newVal, moebelstueck);
-        });
-        grundrissController.addRectangle(rectangleView);
     }
 
     @Deprecated
