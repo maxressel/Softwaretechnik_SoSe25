@@ -9,6 +9,7 @@ import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissController;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarController;
+import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarListener;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarView;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuController;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuView;
@@ -35,6 +36,28 @@ public class RaumplanerViewController {
         moebelMenuController = new MoebelMenuController(this);
         grundrissController = new GrundrissController();
 
+        // MenuBarListener direkt hier setzen
+        menuBarController.setMenuBarListener(new MenuBarListener() {
+            @Override
+            public void onLaengeChangeRequested(Moebelstueck moebelstueck, int newLaenge) {
+                moebelstueck.setLaenge(newLaenge);
+                RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
+            }
+
+            @Override
+            public void onBreiteChangeRequested(Moebelstueck moebelstueck, int newBreite) {
+                moebelstueck.setBreite(newBreite);
+                RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
+            }
+
+            @Override
+            public void onWinkelChangeRequested(Moebelstueck moebelstueck, double newWinkel) {
+                double deltaWinkel = newWinkel - moebelstueck.getWinkel();
+                moebelstueck.rotate(deltaWinkel);
+                RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
+            }
+        });
+
         menuBarView = menuBarController.getMenubarView();
         moebelMenuView = moebelMenuController.getMoebelMenuView();
         grundrissView = grundrissController.getGrundrissView();
@@ -59,13 +82,22 @@ public class RaumplanerViewController {
      */
     public void addMoebelstueck(Moebelstueck moebelstueck) {
         grundriss.getChildren().add(moebelstueck);
-        RectangleView rectangleView = new RectangleView(new Rectangle(moebelstueck.getName(),
-                moebelstueck.getStackability(), moebelstueck.getBreite(), moebelstueck.getLaenge(), null),
-                Paint.valueOf("#ff5555"));
+        RectangleView rectangleView = new RectangleView(moebelstueck, Paint.valueOf("#ff5555"));
         rectangleView.getSelectedProperty().addListener((obs, oldVal, newVal) -> {
-            menuBarView.changeSelectedView(newVal, moebelstueck);
+            menuBarController.changeSelectedView(newVal, moebelstueck);
         });
-        grundrissController.addRectangle(rectangleView);
+        grundrissController.addRectangle(rectangleView, moebelstueck);
+    }
+
+    /**
+     * Aktualisiert alle Views, die das gegebene Möbelstück anzeigen
+     */
+    private void updateViewsForMoebelstueck(Moebelstueck moebelstueck) {
+        // Alle RectangleViews im GrundrissController durchsuchen und das entsprechende
+        // aktualisieren
+        if (grundrissController != null) {
+            grundrissController.updateRectangleViewForMoebelstueck(moebelstueck);
+        }
     }
 
     public RaumplanerView getRaumplanerView() {

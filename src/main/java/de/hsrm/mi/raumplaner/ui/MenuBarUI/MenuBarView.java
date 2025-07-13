@@ -1,6 +1,5 @@
 package de.hsrm.mi.raumplaner.ui.MenuBarUI;
 
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -125,17 +124,43 @@ public class MenuBarView extends HBox {
         this.getStyleClass().add("menu-bar-view");
     }
 
-    public void changeSelectedView(boolean selected, Moebelstueck moebelstueck) {
-        this.getChildren().removeLast(); // Entferne grundrissRow
+    public void switchViewElements(boolean selected) {
+        this.getChildren().removeLast(); // Entferne das letzte Element
 
         if (selected) {
             this.getChildren().add(objectSelected);
-            objLaengeField.setText(String.valueOf(moebelstueck.getLaenge()));
-            objBreiteField.setText(String.valueOf(moebelstueck.getBreite()));
-            objWinkelField.setText(String.valueOf(moebelstueck.getWinkel()));
         } else {
             this.getChildren().add(grundrissRow);
         }
+    }
+
+    // Getter-Methoden für die TextFields
+    public TextField getObjLaengeField() {
+        return objLaengeField;
+    }
+
+    public TextField getObjBreiteField() {
+        return objBreiteField;
+    }
+
+    public TextField getObjWinkelField() {
+        return objWinkelField;
+    }
+
+    public Button getExportButton() {
+        return exportButton;
+    }
+
+    public Button getImportButton() {
+        return importButton;
+    }
+
+    public Button getUndoButton() {
+        return undoButton;
+    }
+
+    public Button getRedoButton() {
+        return redoButton;
     }
 
 }

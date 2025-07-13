@@ -18,9 +18,8 @@ public class RectangleView extends Pane {
 
     private Rectangle rectangle;
     private boolean draggable = true;
-    private boolean wasDragged = false; //Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
+    private boolean wasDragged = false; // Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
     private BooleanProperty selected = new SimpleBooleanProperty(false);;
-
 
     public RectangleView(Rectangle rectangle, Paint paint) {
         this.rectangle = rectangle;
@@ -28,7 +27,7 @@ public class RectangleView extends Pane {
         setPrefWidth(rectangle.getBreite());
         setPrefHeight(rectangle.getLaenge());
         styleProperty().set("box-");
-        setEffect(new InnerShadow(BlurType.THREE_PASS_BOX, Color.GRAY,2,0,0,0));
+        setEffect(new InnerShadow(BlurType.THREE_PASS_BOX, Color.GRAY, 2, 0, 0, 0));
 
         // StackPane Wrapper fürs Zentrieren
         Label nameLabel = new Label(rectangle.getName());
@@ -77,7 +76,7 @@ public class RectangleView extends Pane {
         }
     }
 
-    //Umrandung von markiertem Objekt
+    // Umrandung von markiertem Objekt
     public void setHighlight(boolean highlight) {
         if (highlight) {
             setStyle("-fx-border-color: blue; -fx-border-width: 2;");
@@ -110,8 +109,35 @@ public class RectangleView extends Pane {
         return selected.getValue();
     }
 
-    public BooleanProperty getSelectedProperty(){
+    public BooleanProperty getSelectedProperty() {
         return selected;
     }
-    
+
+    /**
+     * Aktualisiert die View basierend auf den aktuellen Model-Werten
+     */
+    public void updateFromModel() {
+        if (rectangle != null) {
+            // Größe aktualisieren
+            setPrefWidth(rectangle.getBreite());
+            setPrefHeight(rectangle.getLaenge());
+
+            // StackPane für Label ebenfalls aktualisieren
+            if (!getChildren().isEmpty() && getChildren().get(0) instanceof StackPane) {
+                StackPane stackPane = (StackPane) getChildren().get(0);
+                stackPane.setPrefSize(rectangle.getBreite(), rectangle.getLaenge());
+            }
+
+            // Rotation anwenden (falls Winkel geändert wurde)
+            setRotate(rectangle.getWinkel());
+
+            // Position aktualisieren (falls es ein Möbelstück ist)
+            if (rectangle instanceof Moebelstueck) {
+                Position pos = ((Moebelstueck) rectangle).getPosition();
+                setLayoutX(pos.getX());
+                setLayoutY(pos.getY());
+            }
+        }
+    }
+
 }

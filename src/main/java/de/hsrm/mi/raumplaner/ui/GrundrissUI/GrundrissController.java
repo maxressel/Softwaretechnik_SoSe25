@@ -1,15 +1,21 @@
 package de.hsrm.mi.raumplaner.ui.GrundrissUI;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import de.hsrm.mi.raumplaner.model.Grundriss;
+import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 
 public class GrundrissController {
 
     private GrundrissView grundrissView;
     private RectangleView selectedRectangle;
+    private Map<Moebelstueck, RectangleView> moebelToViewMap;
 
     public GrundrissController() {
         this.grundrissView = new GrundrissView(Grundriss.getInstance());
+        this.moebelToViewMap = new HashMap<>();
 
         grundrissView.getGrundrissRectangleView().setOnMouseClicked(event -> {
 
@@ -24,9 +30,12 @@ public class GrundrissController {
 
     }
 
-    public void addRectangle(RectangleView rectangleView) {
+    public void addRectangle(RectangleView rectangleView, Moebelstueck moebelstueck) {
         // Rechteck zur View hinzufügen
         grundrissView.addRectangleView(rectangleView);
+
+        // Mapping zwischen Möbelstück und View speichern
+        moebelToViewMap.put(moebelstueck, rectangleView);
 
         // Klick-Event registrieren
         rectangleView.setOnMouseClicked(event -> {
@@ -34,6 +43,23 @@ public class GrundrissController {
                 handleRectangleClick(rectangleView);
             }
         });
+    }
+
+    /**
+     * Überladene Methode für Abwärtskompatibilität
+     */
+    public void addRectangle(RectangleView rectangleView) {
+        addRectangle(rectangleView, null);
+    }
+
+    /**
+     * Aktualisiert die RectangleView für ein bestimmtes Möbelstück
+     */
+    public void updateRectangleViewForMoebelstueck(Moebelstueck moebelstueck) {
+        RectangleView rectangleView = moebelToViewMap.get(moebelstueck);
+        if (rectangleView != null) {
+            rectangleView.updateFromModel();
+        }
     }
 
     private void handleRectangleClick(RectangleView rectangleView) {
@@ -68,7 +94,4 @@ public class GrundrissController {
         return selectedRectangle;
     }
 
-    
-
-    
 }
