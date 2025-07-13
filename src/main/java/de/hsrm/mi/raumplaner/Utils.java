@@ -1,10 +1,12 @@
 package de.hsrm.mi.raumplaner;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.Rectangle;
+import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.layout.Pane;
 
@@ -14,26 +16,37 @@ public class Utils {
 
     /**
      * Macht ein Pane draggable. Aktualisiert ggf. die Position im zugehörigen
-     * Rectangle.
+     * Rectangle und überprüft beim Loslassen, ob die neue Position gültig ist.
+     * Ist die Platzierung unzulässig, wird das Pane an seine alte Position
+     * zurückgesetzt.
      *
      * @param node        das JavaFX-Element, das gezogen werden soll
      * @param rectangle   das zugehörige Modell
-     * @param isDraggable Supplier, der sagt, ob Drag aktuell erlaubt ist
+     * @param isDraggable Supplier, der angibt, ob Drag aktuell erlaubt ist
      */
     public static void makeDraggable(Pane node, Rectangle rectangle, Supplier<Boolean> isDraggable) {
         final double[] dragDelta = new double[2];
+        final double[] oldPosition = new double[2];
 
         node.setOnMousePressed(e -> {
             if (!isDraggable.get())
                 return;
+
+            System.out.println("mouse pressed");
             dragDelta[0] = e.getSceneX() - node.getLayoutX();
             dragDelta[1] = e.getSceneY() - node.getLayoutY();
+
+            // hier alte Position merken
+            oldPosition[0] = node.getLayoutX();
+            oldPosition[1] = node.getLayoutY();
             node.toFront();
         });
 
         node.setOnMouseDragged(e -> {
             if (!isDraggable.get())
                 return;
+
+            System.out.println("mouse dragged");
 
             double newX = e.getSceneX() - dragDelta[0];
             double newY = e.getSceneY() - dragDelta[1];
@@ -51,15 +64,80 @@ public class Utils {
                 ((Moebelstueck) rectangle).setPosition(new Position((int) newX, (int) newY));
             }
         });
+        node.setOnMouseReleased(e -> {
+            if (!isDraggable.get())
+                return;
+            System.out.println("mouse released");
+
+            Pane parent = (Pane) node.getParent();
+
+            // dynamisch: alle anderen Möbel auf dem Grundriss
+            var alle = parent.getChildren().stream()
+                    .filter(c -> c instanceof RectangleView rv && rv.getRectangle() instanceof Moebelstueck)
+                    .map(c -> ((RectangleView) c).getRectangle())
+                    .map(r -> (Moebelstueck) r)
+                    .toList();
+            Moebelstueck m = (Moebelstueck) rectangle;
+            if (!Utils.canPlace(m, alle)) {
+                // zurücksetzen
+                node.setLayoutX(oldPosition[0]);
+                node.setLayoutY(oldPosition[1]);
+                m.setPosition(new Position((int) oldPosition[0], (int) oldPosition[1]));
+                System.out.println("Ungültige Platzierung!");
+                node.setStyle("-fx-border-color: red;");
+            } else {
+                m.setPosition(new Position((int) node.getLayoutX(), (int) node.getLayoutY()));
+                node.setStyle("");
+            }
+
+        });
+
     }
 
-    public static boolean canStack(Moebelstueck bottom, Moebelstueck top) {
-        if (!overlaps(top, bottom) || top.getStackability() > bottom.getStackability()) {
-            return true;
-        }
-        return false;
+    /**
+     * Prüft, ob das Möbelstück {@code top} auf dem Möbelstück {@code bottom}
+     * gestapelt
+     * werden darf. Dazu muss {@code top} einen höheren Stackability-Wert haben
+     * als {@code bottom}.
+     *
+     * @param top    das obere Möbelstück
+     * @param bottom das untere Möbelstück
+     * @return {@code true}, wenn {@code top} auf {@code bottom} gestapelt werden
+     *         darf
+     */
+    public static boolean canBeStackedOn(Moebelstueck top, Moebelstueck bottom) {
+        return top.getStackability() > bottom.getStackability();
     };
 
+    /**
+     * Prüft, ob das Möbelstück {@code top} an seiner aktuellen Position
+     * platziert werden darf. Dazu wird überprüft, ob es sich mit anderen
+     * Möbelstücken überlappt und die Stapel-Regeln eingehalten werden.
+     *
+     * @param top  das zu prüfende Möbelstück
+     * @param alle Liste aller Möbelstücke im Grundriss
+     * @return {@code true}, wenn die Platzierung erlaubt ist
+     */
+    public static boolean canPlace(Moebelstueck top, List<Moebelstueck> alle) {
+        for (Moebelstueck bottom : alle) {
+            if (bottom == top)
+                continue; // sich selbst überspringen
+            if (overlaps(top, bottom) && !canBeStackedOn(top, bottom)) {
+                return false; // Kollision mit einem unzulässigen Möbelstück
+            }
+        }
+        return true; // keine Probleme gefunden
+    }
+
+    /**
+     * Prüft, ob sich die beiden Möbelstücke {@code a} und {@code b}
+     * überlappen. Die Prüfung erfolgt anhand der Bounding-Boxen der
+     * Möbelstücke.
+     *
+     * @param a erstes Möbelstück
+     * @param b zweites Möbelstück
+     * @return {@code true}, wenn sich die beiden Möbelstücke überlappen
+     */
     public static boolean overlaps(Moebelstueck a, Moebelstueck b) {
         Rectangle2D ra = new Rectangle2D(a.getPosition().getX(), a.getPosition().getY(), a.getBreite(), a.getLaenge());
         Rectangle2D rb = new Rectangle2D(b.getPosition().getX(), b.getPosition().getY(), b.getBreite(), b.getLaenge());
