@@ -30,7 +30,7 @@ public class RaumplanerViewController {
         grundriss = Grundriss.getInstance();
 
         menuBarController = new MenuBarController();
-        moebelMenuController = new MoebelMenuController();
+        moebelMenuController = new MoebelMenuController(this);
         grundrissController = new GrundrissController();
 
         menuBarView = menuBarController.getMenubarView();

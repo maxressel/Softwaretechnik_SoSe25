@@ -2,14 +2,37 @@ package de.hsrm.mi.raumplaner.ui.MoebelMenuUI;
 
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelSchabloneUI.MoebelSchabloneView;
+import de.hsrm.mi.raumplaner.ui.RaumplanerUI.RaumplanerViewController;
 
 public class MoebelMenuController {
     private MoebelMenuView moebelMenuView;
-    private Position defaultPosition;
+    private final Position DEFAULTPOSITION;
+    private RaumplanerViewController rvc;
 
-    public MoebelMenuController() {
+    public MoebelMenuController(RaumplanerViewController rvc) {
         moebelMenuView = new MoebelMenuView();
-        defaultPosition = new Position(0, 0);
+        this.rvc = rvc;
+        DEFAULTPOSITION = new Position(0, 0);
+
+        //Actions für SchabloneButtons in moebelMenuView
+        moebelMenuView.getTischSchablone().getSchabloneButton().setOnAction(e -> {
+            Moebelstueck newMoebelstueck = handleSchabloneAction(moebelMenuView.getTischSchablone());
+            rvc.addMoebelstueck(newMoebelstueck);
+            
+        });
+    
+        moebelMenuView.getStuhlSchablone().getSchabloneButton().setOnAction(e -> {
+            Moebelstueck newMoebelstueck = handleSchabloneAction(moebelMenuView.getStuhlSchablone());
+            rvc.addMoebelstueck(newMoebelstueck);
+
+        });
+    
+        moebelMenuView.getBettSchablone().getSchabloneButton().setOnAction(e -> {
+            Moebelstueck newMoebelstueck = handleSchabloneAction(moebelMenuView.getBettSchablone());
+            rvc.addMoebelstueck(newMoebelstueck);
+
+        });
     }
 
     public MoebelMenuView getMoebelMenuView() {
@@ -20,13 +43,8 @@ public class MoebelMenuController {
         this.moebelMenuView = moebelMenuView;
     }
 
-    public void initialize(){
-        moebelMenuView.getTischSchablone().getSchabloneButton().setOnAction(e -> {
-            String schabloneName = moebelMenuView.getTischSchablone().getSchabloneName();
-            int schabloneBreite = moebelMenuView.getTischSchablone().getSchabloneBreite();
-            int schabloneLaenge = moebelMenuView.getTischSchablone().getSchabloneLaenge();
-            int schabloneStackability = moebelMenuView.getTischSchablone().getStackability();
-            Moebelstueck moebelstueck = new Moebelstueck(schabloneName, schabloneStackability, schabloneBreite, schabloneLaenge, null, defaultPosition);
-        });
+    public Moebelstueck handleSchabloneAction(MoebelSchabloneView schabloneView) {
+        return new Moebelstueck(schabloneView.getSchabloneName(), schabloneView.getStackability(), schabloneView.getSchabloneBreite(), schabloneView.getSchabloneLaenge(), null, DEFAULTPOSITION);
     }
+
 }
