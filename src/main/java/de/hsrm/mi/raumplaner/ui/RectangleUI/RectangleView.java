@@ -16,6 +16,7 @@ public class RectangleView extends Pane {
 
     private Rectangle rectangle;
     private boolean draggable = true;
+    private boolean wasDragged = false; //Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
 
     public RectangleView(Rectangle rectangle, Paint paint) {
         this.rectangle = rectangle;
@@ -37,6 +38,7 @@ public class RectangleView extends Pane {
             if (!draggable) {
                 return;
             }
+            wasDragged = false;
             dragDelta[0] = e.getSceneX() - getLayoutX();
             dragDelta[1] = e.getSceneY() - getLayoutY();
             toFront(); // Bringt das Rechteck nach vorne
@@ -45,6 +47,7 @@ public class RectangleView extends Pane {
             if (!draggable) {
                 return;
             }
+            wasDragged = true;
             double newX = e.getSceneX() - dragDelta[0];
             double newY = e.getSceneY() - dragDelta[1];
 
@@ -70,12 +73,25 @@ public class RectangleView extends Pane {
         }
     }
 
+    //Umrandung von markiertem Objekt
+    public void setHighlight(boolean highlight) {
+        if (highlight) {
+            setStyle("-fx-border-color: blue; -fx-border-width: 2;");
+        } else {
+            setStyle("-fx-border-color: transparent; -fx-border-width: 0;");
+        }
+    }
+
     public Rectangle getRectangle() {
         return rectangle;
     }
 
     public void setRectangle(Rectangle rectangle) {
         this.rectangle = rectangle;
+    }
+
+    public boolean wasDragged() {
+        return wasDragged;
     }
 
     public boolean isDraggable() {
