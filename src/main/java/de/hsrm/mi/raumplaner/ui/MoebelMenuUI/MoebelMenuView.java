@@ -1,81 +1,60 @@
 package de.hsrm.mi.raumplaner.ui.MoebelMenuUI;
 
-import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelSchabloneUI.MoebelSchabloneView;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelSchabloneUI.SchabloneView;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Paint;
 
-public class MoebelMenuView extends VBox{
-    VBox moebelMenuHeader;
-    Label moebelMenuLabel;
+public class MoebelMenuView extends VBox {
+    private static final int TESTSTACKABILITY = 100;
 
-    Button newMoebelButton;
-    Label newMoebelLabel;
-    VBox newMoebelBox;
+    private VBox moebelMenuHeader;
+    private Label moebelMenuLabel;
 
-    MoebelSchabloneView tischSchablone;
-    MoebelSchabloneView stuhlSchablone;
-    MoebelSchabloneView bettSchablone;
-
-    private final int TESTSTACKABILITY = 100;
+    private List<SchabloneView> schablonen;
 
     public MoebelMenuView() {
+        schablonen = new ArrayList<>();
 
         moebelMenuHeader = new VBox();
         moebelMenuLabel = new Label("Möbel Menü");
         moebelMenuHeader.getChildren().add(moebelMenuLabel);
         moebelMenuHeader.getStyleClass().add("moebel-menu-header");
         moebelMenuHeader.setAlignment(Pos.CENTER);
-        
 
         GridPane moebelMenuGrid = new GridPane();
-        moebelMenuGrid.setHgap(10); 
+        moebelMenuGrid.setHgap(10);
         moebelMenuGrid.setVgap(10);
 
-        tischSchablone = new MoebelSchabloneView("Tisch", 200, 100, TESTSTACKABILITY);
-        stuhlSchablone = new MoebelSchabloneView("Stuhl", 50, 50, TESTSTACKABILITY);
-        bettSchablone = new MoebelSchabloneView("Bett", 200, 100, TESTSTACKABILITY);
-        
-        newMoebelBox = new VBox(5, newMoebelButton = new Button("+"), newMoebelLabel = new Label("Neues\nMöbelstück"));
+        SchabloneView tischSchablone = new SchabloneView("Tisch", 200, 100, TESTSTACKABILITY, Paint.valueOf("#ff5555"));
+        SchabloneView stuhlSchablone = new SchabloneView("Stuhl", 50, 50, TESTSTACKABILITY, Paint.valueOf("#ff5555"));
+        SchabloneView bettSchablone = new SchabloneView("Bett", 200, 100, TESTSTACKABILITY, Paint.valueOf("#ff5555"));
+        SchabloneView horWandSchablone = new SchabloneView("Hor. Wand", 20, 200, TESTSTACKABILITY, Paint.valueOf("#666688"));
+        SchabloneView vertWandSchablone = new SchabloneView("Vert. Wand", 200, 20, TESTSTACKABILITY, Paint.valueOf("#666688"));
+        schablonen.addAll(
+                Arrays.asList(tischSchablone, stuhlSchablone, bettSchablone, horWandSchablone, vertWandSchablone));
 
         VBox.setVgrow(moebelMenuGrid, Priority.ALWAYS);
 
-        //VBoxes zwei spaltig anordnen
-        moebelMenuGrid.add(tischSchablone, 0, 0);
-        moebelMenuGrid.add(stuhlSchablone, 1, 0);
-        moebelMenuGrid.add(bettSchablone, 0, 1);
-        moebelMenuGrid.add(newMoebelBox, 1, 1);
-        
+        schablonen.forEach(s -> {
+            int index = schablonen.indexOf(s);
+            moebelMenuGrid.add(s, index % 2, (index / 2));
+        });
+
         this.getChildren().addAll(moebelMenuHeader, moebelMenuGrid);
         this.getStyleClass().add("moebel-menu-view");
         this.setSpacing(20);
     }
 
-
-
-    public Button getNewMoebelButton() {
-        return newMoebelButton;
+    public List<SchabloneView> getSchablonen() {
+        return schablonen;
     }
 
-
-
-    public MoebelSchabloneView getTischSchablone() {
-        return tischSchablone;
-    }
-
-
-
-    public MoebelSchabloneView getStuhlSchablone() {
-        return stuhlSchablone;
-    }
-
-
-
-    public MoebelSchabloneView getBettSchablone() {
-        return bettSchablone;
-    }
-    
 }

@@ -44,23 +44,34 @@ public class RaumplanerViewController {
         // TESTING TESTING
         Random random = new Random();
         for (int i = 0; i < 3; i++) {
-            addMoebelstueck(new Moebelstueck("Möbel " + (i + 1), 100, random.nextInt(100, 300), random.nextInt(100, 300),
-                    null, new Position(0, 0)));
+            addMoebelstueck(
+                    new Moebelstueck("Möbel " + (i + 1), 100, random.nextInt(100, 300), random.nextInt(100, 300),
+                            null, new Position(0, 0)));
         }
     }
 
     /**
-     * Fügt ein Möbelstück zum Grundriss hinzu
-     * color von moebelstücken sind immer hellrot #ff5555
+     * Fügt ein Möbelstück zum Grundriss hinzu.
      * 
-     * @param moebelstueck
+     * @param paint Farbe der View im Grundriss
+     * @param moebelstueck Moebelstück, welches dem Grundstück hinzugefügt werden soll
      */
-    public void addMoebelstueck(Moebelstueck moebelstueck) {
+    public void addMoebelstueck(Moebelstueck moebelstueck, Paint paint) {
         grundriss.getChildren().add(moebelstueck);
         RectangleView rectangleView = new RectangleView(new Rectangle(moebelstueck.getName(),
                 moebelstueck.getStackability(), moebelstueck.getBreite(), moebelstueck.getLaenge(), null),
-                Paint.valueOf("#ff5555"));
+                paint);
         grundrissView.addRectangleView(rectangleView);
+    }
+
+    @Deprecated
+    /**
+     * default color of #ff5555
+     * @deprecated use {@link #addMoebelstueck(Moebelstueck, Paint)} instead
+     * @param moebelstueck
+     */
+    public void addMoebelstueck(Moebelstueck moebelstueck) {
+        addMoebelstueck(moebelstueck, Paint.valueOf("#ff5555"));
     }
 
     public RaumplanerView getRaumplanerView() {
