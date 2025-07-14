@@ -1,6 +1,5 @@
 package de.hsrm.mi.raumplaner;
 
-import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.ui.RaumplanerUI.RaumplanerViewController;
 import de.hsrm.mi.raumplaner.ui.StartUI.StartViewController;
 import javafx.application.Application;
