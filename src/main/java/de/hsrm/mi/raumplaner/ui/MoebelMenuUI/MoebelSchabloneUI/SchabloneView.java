@@ -13,24 +13,7 @@ public class SchabloneView extends VBox {
     private Button schabloneButton;
     private Rectangle template;
     private String schabloneName;
-    // private Paint paint;
-    // private int schabloneBreite;
-    // private int schabloneLaenge;
-    // private int stackability;
-
-    // public SchabloneView(String name, int breite, int laenge, int stackability,
-    // Paint paint) {
-    // this.schabloneName = name;
-    // this.schabloneBreite = breite;
-    // this.schabloneLaenge = laenge;
-    // this.paint = paint;
-    // this.stackability = stackability;
-    // schabloneButton = new Button(name);
-    // schabloneNameLabel = new Label(String.format("%s\n%d x %d", schabloneName,
-    // schabloneBreite, schabloneLaenge));
-    // this.getChildren().addAll(schabloneButton, schabloneNameLabel);
-    // this.setSpacing(5);
-    // }
+    
     public SchabloneView(Rectangle template, String schabloneName) {
         this.schabloneName = schabloneName;
         this.template = template;

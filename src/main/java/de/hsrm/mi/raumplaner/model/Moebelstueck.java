@@ -28,4 +28,9 @@ public class Moebelstueck extends Rectangle implements PositionableRectangle {
         this.position = position;
     }
 
+    @Override
+    public Rectangle copy() {
+        return new Moebelstueck(name, stackability, breite, laenge, icon, position, paint);
+    }
+
 }

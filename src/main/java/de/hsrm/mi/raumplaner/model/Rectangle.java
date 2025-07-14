@@ -40,6 +40,8 @@ public abstract class Rectangle {
         this.paint = paint;
     }
 
+    public abstract Rectangle copy();
+
     @JsonProperty("paint")
     public String getFillAsString() {
         return paint == null ? null : paint.toString();
@@ -145,5 +147,4 @@ public abstract class Rectangle {
         return true;
     }
 
-    
 }
