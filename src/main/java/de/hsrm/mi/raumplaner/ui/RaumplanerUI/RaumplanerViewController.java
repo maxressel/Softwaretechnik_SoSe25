@@ -1,5 +1,6 @@
 package de.hsrm.mi.raumplaner.ui.RaumplanerUI;
 
+import java.util.List;
 import java.util.Random;
 
 import de.hsrm.mi.raumplaner.model.Grundriss;
@@ -13,6 +14,8 @@ import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarView;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuController;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuView;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
+import de.hsrm.mi.raumplaner.utils.Utils;
+import javafx.scene.control.Alert;
 import javafx.scene.paint.Paint;
 
 public class RaumplanerViewController {
@@ -112,10 +115,24 @@ public class RaumplanerViewController {
     }
 
     public void rotate(Moebelstueck moebelstueck, double delta) {
+        double temp = moebelstueck.getWinkel();
         moebelstueck.setWinkel((moebelstueck.getWinkel() + delta) % 360);
         if (moebelstueck.getWinkel() < 0) {
             moebelstueck.setWinkel(moebelstueck.getWinkel() + 360);
         }
+        List<Moebelstueck> moebelstuecke = grundriss.getChildren().stream()
+                .filter(r -> r instanceof Moebelstueck)
+                .map(r -> (Moebelstueck) r)
+                .toList();
+        if (!Utils.isInsideGrundriss(moebelstueck, grundriss) && Utils.canPlace(moebelstueck, moebelstuecke)) {
+            moebelstueck.setWinkel(temp);
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Ungültige Eingabe");
+            alert.setHeaderText(null);
+            alert.setContentText("Dieses Möbelstück kann so nicht rotiert werden >:(");
+            alert.show();
+        }
+
     }
 
     public RaumplanerView getRaumplanerView() {
