@@ -8,6 +8,7 @@ import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
+import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissController;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarController;
@@ -60,6 +61,11 @@ public class RaumplanerViewController {
                 rotate(moebelstueck, deltaWinkel);
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
             }
+
+        });
+
+        menuBarController.getMenubarView().getLoeschenButton().setOnAction(e -> {
+            deleteMoebelstueck(menuBarController.getCurrentMoebelstueck());
         });
 
         menuBarView = menuBarController.getMenubarView();
@@ -76,6 +82,17 @@ public class RaumplanerViewController {
                             null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
         }
 
+    }
+
+    public void deleteMoebelstueck(Rectangle moebelstueck) {
+        // 1. Aus dem Model entfernen
+        grundriss.getChildren().remove(moebelstueck);
+
+        // 2. Aus der GrundrissView entfernen (inklusive UI-Cleanup)
+        grundrissController.removeMoebelstueck(moebelstueck);
+
+        // 3. MenuBar auf Grundriss-Ansicht zurücksetzen
+        menuBarController.changeSelectedView(false, null);
     }
 
     /**
