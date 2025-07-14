@@ -5,7 +5,6 @@ import java.util.Random;
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
-import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissController;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarController;
@@ -84,7 +83,6 @@ public class RaumplanerViewController {
     public void addMoebelstueck(Moebelstueck moebelstueck, Paint paint) {
         grundriss.getChildren().add(moebelstueck);
         RectangleView rectangleView = new RectangleView(moebelstueck, paint);
-        grundrissView.addRectangleView(rectangleView);
         rectangleView.getSelectedProperty().addListener((obs, oldVal, newVal) -> {
             menuBarController.changeSelectedView(newVal, moebelstueck);
         });

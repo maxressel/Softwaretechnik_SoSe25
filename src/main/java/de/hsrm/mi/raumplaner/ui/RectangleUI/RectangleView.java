@@ -56,6 +56,33 @@ public class RectangleView extends Pane {
         }
     }
 
+    /**
+     * Aktualisiert die View basierend auf den aktuellen Model-Werten
+     */
+    public void updateFromModel() {
+        if (rectangle != null) {
+            // Größe aktualisieren
+            setPrefWidth(rectangle.getBreite());
+            setPrefHeight(rectangle.getLaenge());
+
+            // StackPane für Label ebenfalls aktualisieren
+            if (!getChildren().isEmpty() && getChildren().get(0) instanceof StackPane) {
+                StackPane stackPane = (StackPane) getChildren().get(0);
+                stackPane.setPrefSize(rectangle.getBreite(), rectangle.getLaenge());
+            }
+
+            // Rotation anwenden (falls Winkel geändert wurde)
+            setRotate(rectangle.getWinkel());
+
+            // Position aktualisieren (falls es ein Möbelstück ist)
+            if (rectangle instanceof Moebelstueck) {
+                Position pos = ((Moebelstueck) rectangle).getPosition();
+                setLayoutX(pos.getX());
+                setLayoutY(pos.getY());
+            }
+        }
+    }
+
     public Rectangle getRectangle() {
         return rectangle;
     }
@@ -82,32 +109,5 @@ public class RectangleView extends Pane {
 
     public BooleanProperty getSelectedProperty() {
         return selected;
-    }
-
-    /**
-     * Aktualisiert die View basierend auf den aktuellen Model-Werten
-     */
-    public void updateFromModel() {
-        if (rectangle != null) {
-            // Größe aktualisieren
-            setPrefWidth(rectangle.getBreite());
-            setPrefHeight(rectangle.getLaenge());
-
-            // StackPane für Label ebenfalls aktualisieren
-            if (!getChildren().isEmpty() && getChildren().get(0) instanceof StackPane) {
-                StackPane stackPane = (StackPane) getChildren().get(0);
-                stackPane.setPrefSize(rectangle.getBreite(), rectangle.getLaenge());
-            }
-
-            // Rotation anwenden (falls Winkel geändert wurde)
-            setRotate(rectangle.getWinkel());
-
-            // Position aktualisieren (falls es ein Möbelstück ist)
-            if (rectangle instanceof Moebelstueck) {
-                Position pos = ((Moebelstueck) rectangle).getPosition();
-                setLayoutX(pos.getX());
-                setLayoutY(pos.getY());
-            }
-        }
     }
 }

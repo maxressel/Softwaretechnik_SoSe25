@@ -1,7 +1,7 @@
 package de.hsrm.mi.raumplaner.ui.GrundrissUI;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
@@ -11,21 +11,19 @@ public class GrundrissController {
 
     private GrundrissView grundrissView;
     private RectangleView selectedRectangle;
-    private Map<Moebelstueck, RectangleView> moebelToViewMap;
+    private List<RectangleView> moebelViews;
 
     public GrundrissController() {
         this.grundrissView = new GrundrissView(Grundriss.getInstance());
-        this.moebelToViewMap = new HashMap<>();
+        this.moebelViews = new ArrayList<>();
 
-        grundrissView.getGrundrissRectangleView().setOnMouseClicked(event -> {
-
+        grundrissView.getGrundrissRectangleView().setOnMousePressed(event -> {
             // Deselektiere das aktuell ausgewählte Rechteck
             if (selectedRectangle != null) {
                 selectedRectangle.setHighlight(false);
                 selectedRectangle.getSelectedProperty().set(false);
                 selectedRectangle = null; // Kein Rechteck mehr ausgewählt
             }
-
         });
 
     }
@@ -35,7 +33,7 @@ public class GrundrissController {
         grundrissView.addRectangleView(rectangleView);
 
         // Mapping zwischen Möbelstück und View speichern
-        moebelToViewMap.put(moebelstueck, rectangleView);
+        moebelViews.add(rectangleView);
 
         // Klick-Event registrieren
         rectangleView.setOnMouseClicked(event -> {
@@ -56,7 +54,8 @@ public class GrundrissController {
      * Aktualisiert die RectangleView für ein bestimmtes Möbelstück
      */
     public void updateRectangleViewForMoebelstueck(Moebelstueck moebelstueck) {
-        RectangleView rectangleView = moebelToViewMap.get(moebelstueck);
+        RectangleView rectangleView = moebelViews.stream().filter(e -> e.getRectangle().equals(moebelstueck))
+                .findFirst().orElse(null); // moebelToViews.get(moebelstueck);
         if (rectangleView != null) {
             rectangleView.updateFromModel();
         }

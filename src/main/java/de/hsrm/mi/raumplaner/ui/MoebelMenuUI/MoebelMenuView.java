@@ -36,10 +36,14 @@ public class MoebelMenuView extends VBox {
         SchabloneView tischSchablone = new SchabloneView("Tisch", 200, 100, TESTSTACKABILITY, Paint.valueOf("#ff5555"));
         SchabloneView stuhlSchablone = new SchabloneView("Stuhl", 50, 50, TESTSTACKABILITY, Paint.valueOf("#ff5555"));
         SchabloneView bettSchablone = new SchabloneView("Bett", 200, 100, TESTSTACKABILITY, Paint.valueOf("#ff5555"));
-        SchabloneView horWandSchablone = new SchabloneView("Hor. Wand", 20, 200, TESTSTACKABILITY, Paint.valueOf("#666688"));
-        SchabloneView vertWandSchablone = new SchabloneView("Vert. Wand", 200, 20, TESTSTACKABILITY, Paint.valueOf("#666688"));
+        SchabloneView teppichSchablone = new SchabloneView("Teppich", 500, 200, 0, Paint.valueOf("#c07faaff"));
+        SchabloneView horWandSchablone = new SchabloneView("Hor. Wand", 20, 200, TESTSTACKABILITY,
+                Paint.valueOf("#666688"));
+        SchabloneView vertWandSchablone = new SchabloneView("Vert. Wand", 200, 20, TESTSTACKABILITY,
+                Paint.valueOf("#666688"));
         schablonen.addAll(
-                Arrays.asList(tischSchablone, stuhlSchablone, bettSchablone, horWandSchablone, vertWandSchablone));
+                Arrays.asList(tischSchablone, stuhlSchablone, bettSchablone, teppichSchablone, horWandSchablone,
+                        vertWandSchablone));
 
         VBox.setVgrow(moebelMenuGrid, Priority.ALWAYS);
 
