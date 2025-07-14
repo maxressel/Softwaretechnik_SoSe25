@@ -1,9 +1,9 @@
 package de.hsrm.mi.raumplaner.ui.RectangleUI;
 
-import de.hsrm.mi.raumplaner.Utils;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.Rectangle;
+import de.hsrm.mi.raumplaner.utils.Utils;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.control.Label;
@@ -13,7 +13,6 @@ import javafx.scene.layout.Background;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
 
 public class RectangleView extends Pane {
 
@@ -22,9 +21,9 @@ public class RectangleView extends Pane {
     private boolean wasDragged = false; // Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
     private BooleanProperty selected = new SimpleBooleanProperty(false);;
 
-    public RectangleView(Rectangle rectangle, Paint paint) {
+    public RectangleView(Rectangle rectangle) {
         this.rectangle = rectangle;
-        setBackground(Background.fill(paint));
+        setBackground(Background.fill(rectangle.getPaint()));
         setPrefWidth(rectangle.getBreite());
         setPrefHeight(rectangle.getLaenge());
         styleProperty().set("box-");

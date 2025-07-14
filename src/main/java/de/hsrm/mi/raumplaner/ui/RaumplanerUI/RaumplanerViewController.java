@@ -31,7 +31,7 @@ public class RaumplanerViewController {
     public RaumplanerViewController() {
         grundriss = Grundriss.getInstance();
 
-        menuBarController = new MenuBarController();
+        menuBarController = new MenuBarController(this);
         moebelMenuController = new MoebelMenuController(this);
         grundrissController = new GrundrissController();
 
@@ -68,7 +68,7 @@ public class RaumplanerViewController {
         for (int i = 0; i < 3; i++) {
             addMoebelstueck(
                     new Moebelstueck("Möbel " + (i + 1), i, random.nextInt(100, 300), random.nextInt(100, 300),
-                            null, new Position(0, 0)));
+                            null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
         }
 
     }
@@ -82,7 +82,7 @@ public class RaumplanerViewController {
      */
     public void addMoebelstueck(Moebelstueck moebelstueck, Paint paint) {
         grundriss.getChildren().add(moebelstueck);
-        RectangleView rectangleView = new RectangleView(moebelstueck, paint);
+        RectangleView rectangleView = new RectangleView(moebelstueck);
         rectangleView.getSelectedProperty().addListener((obs, oldVal, newVal) -> {
             menuBarController.changeSelectedView(newVal, moebelstueck);
         });

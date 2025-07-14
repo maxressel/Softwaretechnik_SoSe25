@@ -2,18 +2,24 @@ package de.hsrm.mi.raumplaner.model;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
+
+import javafx.scene.paint.Paint;
 
 public class Grundriss extends Rectangle {
 
     private static Grundriss instance = null;
 
+    protected Collection<Rectangle> children;
+
     public Grundriss() {
         super();
-        this.setChildren(new ArrayList<>());
+        children = new ArrayList<>();
     }
 
     public Grundriss(String name, int laenge, int breite) {
-        super(name, 0, breite, laenge, Path.of("grundriss.png"));
+        super(name, 0, breite, laenge, Path.of("grundriss.png"), Paint.valueOf("#AAAABB"));
+        children = new ArrayList<>();
     }
 
     public static Grundriss getInstance() {
@@ -22,4 +28,13 @@ public class Grundriss extends Rectangle {
         }
         return instance;
     }
+
+    public Collection<Rectangle> getChildren() {
+        return children;
+    }
+
+    public void setChildren(Collection<Rectangle> children) {
+        this.children = children;
+    }
+
 }

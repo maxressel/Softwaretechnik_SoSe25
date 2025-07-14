@@ -33,7 +33,7 @@ public class MoebelMenuController {
 
     public Moebelstueck handleSchabloneAction(SchabloneView schabloneView) {
         return new Moebelstueck(schabloneView.getSchabloneName(), schabloneView.getStackability(),
-                schabloneView.getSchabloneBreite(), schabloneView.getSchabloneLaenge(), null, DEFAULTPOSITION);
+                schabloneView.getSchabloneBreite(), schabloneView.getSchabloneLaenge(), null, DEFAULTPOSITION, schabloneView.getPaint());
     }
 
 }
