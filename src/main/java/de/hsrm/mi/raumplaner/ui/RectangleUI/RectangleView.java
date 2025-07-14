@@ -2,6 +2,7 @@ package de.hsrm.mi.raumplaner.ui.RectangleUI;
 
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.utils.Utils;
 import javafx.beans.property.BooleanProperty;
@@ -34,13 +35,13 @@ public class RectangleView extends Pane {
         StackPane stack = new StackPane(nameLabel);
         stack.setPrefSize(rectangle.getBreite(), rectangle.getLaenge());
         getChildren().add(stack);
-        if (rectangle instanceof Moebelstueck) {
+        if (rectangle instanceof PositionableRectangle) {
             Utils.makeDraggable(this, () -> this.draggable);
         }
 
         // Initial auf Position setzen
         if (rectangle instanceof Moebelstueck) {
-            Position pos = ((Moebelstueck) rectangle).getPosition();
+            Position pos = ((PositionableRectangle) rectangle).getPosition();
             setLayoutX(pos.getX());
             setLayoutY(pos.getY());
         }
