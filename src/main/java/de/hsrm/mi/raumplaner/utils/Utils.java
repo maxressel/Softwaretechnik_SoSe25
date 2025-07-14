@@ -7,6 +7,7 @@ import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.control.Alert;
 import javafx.scene.layout.Pane;
 
 public class Utils {
@@ -14,14 +15,20 @@ public class Utils {
     }
 
     /**
-     * Macht ein Pane draggable. Aktualisiert ggf. die Position im zugehörigen
-     * Rectangle und überprüft beim Loslassen, ob die neue Position gültig ist.
-     * Ist die Platzierung unzulässig, wird das Pane an seine alte Position
-     * zurückgesetzt.
+     * Macht ein {@link RectangleView} draggable. Während des Ziehens wird die
+     * Position
+     * des zugehörigen Modells ({@link Moebelstueck}) laufend aktualisiert.
+     * 
+     * Beim Loslassen wird überprüft, ob die neue Position gültig ist
+     * (d. h. keine unzulässige Überlappung mit anderen Möbelstücken gemäß den
+     * Stapelregeln). Ist die Platzierung unzulässig, wird das Möbelstück an seine
+     * alte Position zurückgesetzt und eine Warnmeldung angezeigt.
      *
-     * @param node        das JavaFX-Element, das gezogen werden soll
-     * @param rectangle   das zugehörige Modell
-     * @param isDraggable Supplier, der angibt, ob Drag aktuell erlaubt ist
+     * Während des Ziehens wird das {@code RectangleView} im Vordergrund gehalten
+     * und innerhalb der Grenzen seines Parent-Panes bewegt.
+     *
+     * @param rectangleView das {@link RectangleView}, das gezogen werden soll
+     * @param isDraggable   Supplier, der angibt, ob das Ziehen aktuell erlaubt ist
      */
     public static void makeDraggable(RectangleView rectangleView, Supplier<Boolean> isDraggable) {
         final double[] dragDelta = new double[2];
@@ -79,6 +86,11 @@ public class Utils {
                 rectangleView.setLayoutY(oldPosition[1]);
                 m.setPosition(new Position((int) oldPosition[0], (int) oldPosition[1]));
                 System.out.println("Ungültige Platzierung!");
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Ungültige Platzierung");
+                alert.setHeaderText(null);
+                alert.setContentText("Dieses Möbelstück kann hier nicht platziert werden!");
+                alert.show();
                 rectangleView.setStyle("-fx-border-color: red;");
             } else {
                 m.setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
