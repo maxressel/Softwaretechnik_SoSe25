@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import de.hsrm.mi.raumplaner.model.Fenster;
+import de.hsrm.mi.raumplaner.model.Moebelstueck;
+import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelSchabloneUI.SchabloneView;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -14,6 +17,7 @@ import javafx.scene.paint.Paint;
 
 public class MoebelMenuView extends VBox {
     private static final int TESTSTACKABILITY = 100;
+    private final static Position DEFAULTPOSITION = new Position(0, 0);
 
     private VBox moebelMenuHeader;
     private Label moebelMenuLabel;
@@ -33,16 +37,42 @@ public class MoebelMenuView extends VBox {
         moebelMenuGrid.setHgap(10);
         moebelMenuGrid.setVgap(10);
 
-        SchabloneView tischSchablone = new SchabloneView("Tisch", 200, 100, TESTSTACKABILITY, Paint.valueOf("#ff5555"));
-        SchabloneView stuhlSchablone = new SchabloneView("Stuhl", 50, 50, TESTSTACKABILITY, Paint.valueOf("#ff5555"));
-        SchabloneView bettSchablone = new SchabloneView("Bett", 200, 100, TESTSTACKABILITY, Paint.valueOf("#ff5555"));
-        SchabloneView teppichSchablone = new SchabloneView("Teppich", 500, 200, 0, Paint.valueOf("#c07faaff"));
-        SchabloneView horWandSchablone = new SchabloneView("Hor. Wand", 20, 200, TESTSTACKABILITY,
-                Paint.valueOf("#666688"));
-        SchabloneView vertWandSchablone = new SchabloneView("Vert. Wand", 200, 20, TESTSTACKABILITY,
-                Paint.valueOf("#666688"));
+        SchabloneView tischSchablone = new SchabloneView(
+                new Moebelstueck("Tisch", TESTSTACKABILITY, 200, 100, null, DEFAULTPOSITION,
+                        Paint.valueOf("#ff5555")),
+                "Tisch");
+        SchabloneView stuhlSchablone = new SchabloneView(
+                new Moebelstueck("Stuhl", TESTSTACKABILITY, 50, 50, null, DEFAULTPOSITION,
+                        Paint.valueOf("#ff5555")),
+                "Stuhl");
+        SchabloneView bettSchablone = new SchabloneView(
+                new Moebelstueck("Bett", TESTSTACKABILITY, 200, 100, null, DEFAULTPOSITION, Paint.valueOf("#ff5555")),
+                "Bett");
+        SchabloneView teppichSchablone = new SchabloneView(
+                new Moebelstueck("Teppich", 0, 500, 200, null, DEFAULTPOSITION, Paint.valueOf("#c07faaff")), "Teppich");
+        SchabloneView horWandSchablone = new SchabloneView(
+                new Moebelstueck("Hor. Wand", TESTSTACKABILITY, 20, 200, null, DEFAULTPOSITION,
+                        Paint.valueOf("#666688")),
+                "Hor. Wand");
+        SchabloneView vertWandSchablone = new SchabloneView(
+                new Moebelstueck("Vert. Wand", TESTSTACKABILITY, 200, 20, null, DEFAULTPOSITION,
+                        Paint.valueOf("#666688")),
+                "Vert. Wand");
+
+        SchabloneView tuerSchablone = new SchabloneView(
+                new Fenster("Tür", 1000, 100, 15, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")), "Tür");
+        SchabloneView fensterSchablone = new SchabloneView(
+                new Fenster("Fenster", 1000, 90, 15, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")),
+                "Fenster");
         schablonen.addAll(
-                Arrays.asList(tischSchablone, stuhlSchablone, bettSchablone, teppichSchablone, horWandSchablone,
+                Arrays.asList(
+                        tischSchablone,
+                        stuhlSchablone,
+                        bettSchablone,
+                        teppichSchablone,
+                        tuerSchablone,
+                        fensterSchablone,
+                        horWandSchablone,
                         vertWandSchablone));
 
         VBox.setVgrow(moebelMenuGrid, Priority.ALWAYS);

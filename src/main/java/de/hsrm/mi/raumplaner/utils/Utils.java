@@ -6,6 +6,8 @@ import java.util.function.Supplier;
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.model.PositionableRectangle;
+import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Alert;
@@ -65,8 +67,8 @@ public class Utils {
             rectangleView.setLayoutX(newX);
             rectangleView.setLayoutY(newY);
 
-            if (rectangleView.getRectangle() instanceof Moebelstueck) {
-                ((Moebelstueck) rectangleView.getRectangle()).setPosition(new Position((int) newX, (int) newY));
+            if (rectangleView.getRectangle() instanceof PositionableRectangle) {
+                ((PositionableRectangle) rectangleView.getRectangle()).setPosition(new Position((int) newX, (int) newY));
             }
         });
         rectangleView.setOnMouseReleased(e -> {
@@ -77,16 +79,16 @@ public class Utils {
 
             // dynamisch: alle anderen Möbel auf dem Grundriss
             var alle = parent.getChildren().stream()
-                    .filter(c -> c instanceof RectangleView rv && rv.getRectangle() instanceof Moebelstueck)
+                    .filter(c -> c instanceof RectangleView rv && rv.getRectangle() instanceof PositionableRectangle)
                     .map(c -> ((RectangleView) c).getRectangle())
-                    .map(r -> (Moebelstueck) r)
+                    .map(r -> (Rectangle) r)
                     .toList();
-            Moebelstueck m = (Moebelstueck) rectangleView.getRectangle();
+            Rectangle m = rectangleView.getRectangle();
             if (!Utils.canPlace(m, alle)) {
                 // zurücksetzen
                 rectangleView.setLayoutX(oldPosition[0]);
                 rectangleView.setLayoutY(oldPosition[1]);
-                m.setPosition(new Position((int) oldPosition[0], (int) oldPosition[1]));
+                ((PositionableRectangle) m).setPosition(new Position((int) oldPosition[0], (int) oldPosition[1]));
                 System.out.println("Ungültige Platzierung!");
                 Alert alert = new Alert(Alert.AlertType.WARNING);
                 alert.setTitle("Ungültige Platzierung");
@@ -95,7 +97,8 @@ public class Utils {
                 alert.show();
                 rectangleView.setStyle("-fx-border-color: red;");
             } else {
-                m.setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
+                ((PositionableRectangle) m)
+                        .setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
                 rectangleView.setStyle("");
             }
 
@@ -114,7 +117,7 @@ public class Utils {
      * @return {@code true}, wenn {@code top} auf {@code bottom} gestapelt werden
      *         darf
      */
-    public static boolean canBeStackedOn(Moebelstueck top, Moebelstueck bottom) {
+    public static boolean canBeStackedOn(Rectangle top, Rectangle bottom) {
         return top.getStackability() > bottom.getStackability();
     };
 
@@ -127,8 +130,8 @@ public class Utils {
      * @param alle Liste aller Möbelstücke im Grundriss
      * @return {@code true}, wenn die Platzierung erlaubt ist
      */
-    public static boolean canPlace(Moebelstueck top, List<Moebelstueck> alle) {
-        for (Moebelstueck bottom : alle) {
+    public static boolean canPlace(Rectangle top, List<Rectangle> alle) {
+        for (Rectangle bottom : alle) {
             if (bottom == top)
                 continue; // sich selbst überspringen
             if (overlaps(top, bottom) && !canBeStackedOn(top, bottom)) {
@@ -147,9 +150,11 @@ public class Utils {
      * @param b zweites Möbelstück
      * @return {@code true}, wenn sich die beiden Möbelstücke überlappen
      */
-    public static boolean overlaps(Moebelstueck a, Moebelstueck b) {
-        Rectangle2D ra = new Rectangle2D(a.getPosition().getX(), a.getPosition().getY(), a.getBreite(), a.getLaenge());
-        Rectangle2D rb = new Rectangle2D(b.getPosition().getX(), b.getPosition().getY(), b.getBreite(), b.getLaenge());
+    public static boolean overlaps(Rectangle a, Rectangle b) {
+        Rectangle2D ra = new Rectangle2D(((PositionableRectangle) a).getPosition().getX(),
+                ((PositionableRectangle) a).getPosition().getY(), a.getBreite(), a.getLaenge());
+        Rectangle2D rb = new Rectangle2D(((PositionableRectangle) b).getPosition().getX(),
+                ((PositionableRectangle) b).getPosition().getY(), b.getBreite(), b.getLaenge());
         return ra.intersects(rb);
     }
 

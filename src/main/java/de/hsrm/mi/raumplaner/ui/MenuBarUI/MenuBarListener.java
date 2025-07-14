@@ -1,6 +1,6 @@
 package de.hsrm.mi.raumplaner.ui.MenuBarUI;
 
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
+import de.hsrm.mi.raumplaner.model.Rectangle;
 
 /**
  * Interface für die Kommunikation zwischen MenuBarController und übergeordnetem
@@ -11,15 +11,15 @@ public interface MenuBarListener {
     /**
      * Wird aufgerufen, wenn eine Längenänderung angefordert wird
      */
-    void onLaengeChangeRequested(Moebelstueck moebelstueck, int newLaenge);
+    void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge);
 
     /**
      * Wird aufgerufen, wenn eine Breitenänderung angefordert wird
      */
-    void onBreiteChangeRequested(Moebelstueck moebelstueck, int newBreite);
+    void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite);
 
     /**
      * Wird aufgerufen, wenn eine Winkeländerung angefordert wird
      */
-    void onWinkelChangeRequested(Moebelstueck moebelstueck, double newWinkel);
+    void onWinkelChangeRequested(Rectangle moebelstueck, double newWinkel);
 }
