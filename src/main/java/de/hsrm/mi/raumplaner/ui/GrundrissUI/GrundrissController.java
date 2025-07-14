@@ -5,6 +5,7 @@ import java.util.List;
 
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
+import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 
 public class GrundrissController {
@@ -78,6 +79,32 @@ public class GrundrissController {
             selectedRectangle = rectangleView;
             rectangleView.getSelectedProperty().set(true);
             selectedRectangle.setHighlight(true);
+        }
+    }
+
+    /**
+     * Entfernt ein Möbelstück aus der View
+     */
+    public void removeMoebelstueck(Rectangle moebelstueck) {
+        // RectangleView finden
+        RectangleView rectangleView = moebelViews.stream()
+                .filter(view -> view.getRectangle().equals(moebelstueck))
+                .findFirst()
+                .orElse(null);
+
+        if (rectangleView != null) {
+            // Prüfen ob das zu löschende Element gerade ausgewählt ist
+            if (selectedRectangle == rectangleView) {
+                selectedRectangle = null; // Auswahl zurücksetzen
+            }
+
+            // Aus der View entfernen
+            grundrissView.getRectangles().remove(rectangleView);
+
+            // Aus der internen Liste entfernen
+            moebelViews.remove(rectangleView);
+
+            grundrissView.refresh();
         }
     }
 
