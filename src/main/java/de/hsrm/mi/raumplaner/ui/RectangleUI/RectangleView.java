@@ -75,8 +75,8 @@ public class RectangleView extends Pane {
             setRotate(rectangle.getWinkel());
 
             // Position aktualisieren (falls es ein Möbelstück ist)
-            if (rectangle instanceof Moebelstueck) {
-                Position pos = ((Moebelstueck) rectangle).getPosition();
+            if (rectangle instanceof PositionableRectangle) {
+                Position pos = ((PositionableRectangle) rectangle).getPosition();
                 setLayoutX(pos.getX());
                 setLayoutY(pos.getY());
             }
@@ -115,7 +115,7 @@ public class RectangleView extends Pane {
         return selected;
     }
 
-        @Override
+    @Override
     public int hashCode() {
         final int prime = 31;
         int result = 1;

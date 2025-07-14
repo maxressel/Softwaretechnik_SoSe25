@@ -1,13 +1,11 @@
 package de.hsrm.mi.raumplaner.ui.RaumplanerUI;
 
 import java.util.List;
-import java.util.Random;
 
+import de.hsrm.mi.raumplaner.commands.CommandManager;
+import de.hsrm.mi.raumplaner.commands.CreateCommand;
 import de.hsrm.mi.raumplaner.model.Grundriss;
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
-import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.PositionableRectangle;
-import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissController;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
@@ -75,12 +73,13 @@ public class RaumplanerViewController {
         raumplanerView = new RaumplanerView(menuBarView, moebelMenuView, grundrissView);
 
         // TESTING TESTING
-        Random random = new Random();
-        for (int i = 0; i < 3; i++) {
-            addMoebelstueck(
-                    new Moebelstueck("Möbel " + (i + 1), i, random.nextInt(100, 300), random.nextInt(100, 300),
-                            null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
-        }
+        // Random random = new Random();
+        // for (int i = 0; i < 3; i++) {
+        // addMoebelstueck(
+        // new Moebelstueck("Möbel " + (i + 1), i, random.nextInt(100, 300),
+        // random.nextInt(100, 300),
+        // null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
+        // }
 
     }
 
@@ -109,6 +108,7 @@ public class RaumplanerViewController {
             menuBarController.changeSelectedView(newVal, moebelstueck);
         });
         grundrissController.addRectangle(rectangleView);
+        CommandManager.getInstance().executeCommand(new CreateCommand(rectangleView, this));
     }
 
     @Deprecated
@@ -119,7 +119,7 @@ public class RaumplanerViewController {
      * @param moebelstueck
      */
     public void addMoebelstueck(Rectangle moebelstueck) {
-        addMoebelstueck(moebelstueck, Paint.valueOf("#ff5555"));
+        addMoebelstueck(moebelstueck, moebelstueck.getPaint());
     }
 
     /**

@@ -121,11 +121,9 @@ public class Utils {
                         .setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
                 rectangleView.setStyle("");
                 CommandManager.getInstance().executeCommand(new MoveCommand(rectangleView, oldPosition[0],
-                        oldPosition[1], oldPosition[0] + dragDelta[0], oldPosition[1] + dragDelta[1]));
+                        oldPosition[1], rectangleView.getLayoutX(), rectangleView.getLayoutY()));
             }
-
         });
-
     }
 
     /**

@@ -2,6 +2,7 @@ package de.hsrm.mi.raumplaner.ui.MenuBarUI;
 
 import java.nio.file.Path;
 
+import de.hsrm.mi.raumplaner.commands.CommandManager;
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.RaumplanerUI.RaumplanerViewController;
@@ -20,6 +21,7 @@ public class MenuBarController {
         menubarView = new MenuBarView();
         setupTextFieldListeners();
         setupExportImportButton();
+        setupUndoRedoButton();
     }
 
     public MenuBarView getMenubarView() {
@@ -46,6 +48,17 @@ public class MenuBarController {
             GrundrissImporterExporter.importData(Path.of("raumplaner.json"));
             rvc.getGrundrissView().syncRectanglesViews(Grundriss.getInstance());
             System.out.println("Importiert");
+        });
+    }
+
+    private void setupUndoRedoButton() {
+        menubarView.getUndoButton().setOnMouseClicked(click -> {
+            CommandManager.getInstance().undo();
+            System.out.println("Undo");
+        });
+        menubarView.getRedoButton().setOnMouseClicked(click -> {
+            CommandManager.getInstance().redo();
+            System.out.println("Redo");
         });
     }
 
