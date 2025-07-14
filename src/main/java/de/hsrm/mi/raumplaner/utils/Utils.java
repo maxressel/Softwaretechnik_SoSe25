@@ -1,0 +1,153 @@
+package de.hsrm.mi.raumplaner.utils;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+import de.hsrm.mi.raumplaner.model.Moebelstueck;
+import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.control.Alert;
+import javafx.scene.layout.Pane;
+
+public class Utils {
+    private Utils() {
+    }
+
+    /**
+     * Macht ein {@link RectangleView} draggable. Während des Ziehens wird die
+     * Position
+     * des zugehörigen Modells ({@link Moebelstueck}) laufend aktualisiert.
+     * 
+     * Beim Loslassen wird überprüft, ob die neue Position gültig ist
+     * (d. h. keine unzulässige Überlappung mit anderen Möbelstücken gemäß den
+     * Stapelregeln). Ist die Platzierung unzulässig, wird das Möbelstück an seine
+     * alte Position zurückgesetzt und eine Warnmeldung angezeigt.
+     *
+     * Während des Ziehens wird das {@code RectangleView} im Vordergrund gehalten
+     * und innerhalb der Grenzen seines Parent-Panes bewegt.
+     *
+     * @param rectangleView das {@link RectangleView}, das gezogen werden soll
+     * @param isDraggable   Supplier, der angibt, ob das Ziehen aktuell erlaubt ist
+     */
+    public static void makeDraggable(RectangleView rectangleView, Supplier<Boolean> isDraggable) {
+        final double[] dragDelta = new double[2];
+        final double[] oldPosition = new double[2];
+
+        rectangleView.setOnMousePressed(e -> {
+            if (!isDraggable.get())
+                return;
+            rectangleView.setWasDragged(false);
+            dragDelta[0] = e.getSceneX() - rectangleView.getLayoutX();
+            dragDelta[1] = e.getSceneY() - rectangleView.getLayoutY();
+
+            // hier alte Position merken
+            oldPosition[0] = rectangleView.getLayoutX();
+            oldPosition[1] = rectangleView.getLayoutY();
+            rectangleView.toFront();
+        });
+
+        rectangleView.setOnMouseDragged(e -> {
+            if (!isDraggable.get())
+                return;
+            rectangleView.setWasDragged(true);
+            double newX = e.getSceneX() - dragDelta[0];
+            double newY = e.getSceneY() - dragDelta[1];
+
+            Pane parent = (Pane) rectangleView.getParent();
+            if (parent != null) {
+                newX = Math.max(0, Math.min(newX, parent.getWidth() - rectangleView.getWidth()));
+                newY = Math.max(0, Math.min(newY, parent.getHeight() - rectangleView.getHeight()));
+            }
+
+            rectangleView.setLayoutX(newX);
+            rectangleView.setLayoutY(newY);
+
+            if (rectangleView.getRectangle() instanceof Moebelstueck) {
+                ((Moebelstueck) rectangleView.getRectangle()).setPosition(new Position((int) newX, (int) newY));
+            }
+        });
+        rectangleView.setOnMouseReleased(e -> {
+            if (!isDraggable.get())
+                return;
+
+            Pane parent = (Pane) rectangleView.getParent();
+
+            // dynamisch: alle anderen Möbel auf dem Grundriss
+            var alle = parent.getChildren().stream()
+                    .filter(c -> c instanceof RectangleView rv && rv.getRectangle() instanceof Moebelstueck)
+                    .map(c -> ((RectangleView) c).getRectangle())
+                    .map(r -> (Moebelstueck) r)
+                    .toList();
+            Moebelstueck m = (Moebelstueck) rectangleView.getRectangle();
+            if (!Utils.canPlace(m, alle)) {
+                // zurücksetzen
+                rectangleView.setLayoutX(oldPosition[0]);
+                rectangleView.setLayoutY(oldPosition[1]);
+                m.setPosition(new Position((int) oldPosition[0], (int) oldPosition[1]));
+                System.out.println("Ungültige Platzierung!");
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Ungültige Platzierung");
+                alert.setHeaderText(null);
+                alert.setContentText("Dieses Möbelstück kann hier nicht platziert werden!");
+                alert.show();
+                rectangleView.setStyle("-fx-border-color: red;");
+            } else {
+                m.setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
+                rectangleView.setStyle("");
+            }
+
+        });
+
+    }
+
+    /**
+     * Prüft, ob das Möbelstück {@code top} auf dem Möbelstück {@code bottom}
+     * gestapelt
+     * werden darf. Dazu muss {@code top} einen höheren Stackability-Wert haben
+     * als {@code bottom}.
+     *
+     * @param top    das obere Möbelstück
+     * @param bottom das untere Möbelstück
+     * @return {@code true}, wenn {@code top} auf {@code bottom} gestapelt werden
+     *         darf
+     */
+    public static boolean canBeStackedOn(Moebelstueck top, Moebelstueck bottom) {
+        return top.getStackability() > bottom.getStackability();
+    };
+
+    /**
+     * Prüft, ob das Möbelstück {@code top} an seiner aktuellen Position
+     * platziert werden darf. Dazu wird überprüft, ob es sich mit anderen
+     * Möbelstücken überlappt und die Stapel-Regeln eingehalten werden.
+     *
+     * @param top  das zu prüfende Möbelstück
+     * @param alle Liste aller Möbelstücke im Grundriss
+     * @return {@code true}, wenn die Platzierung erlaubt ist
+     */
+    public static boolean canPlace(Moebelstueck top, List<Moebelstueck> alle) {
+        for (Moebelstueck bottom : alle) {
+            if (bottom == top)
+                continue; // sich selbst überspringen
+            if (overlaps(top, bottom) && !canBeStackedOn(top, bottom)) {
+                return false; // Kollision mit einem unzulässigen Möbelstück
+            }
+        }
+        return true; // keine Probleme gefunden
+    }
+
+    /**
+     * Prüft, ob sich die beiden Möbelstücke {@code a} und {@code b}
+     * überlappen. Die Prüfung erfolgt anhand der Bounding-Boxen der
+     * Möbelstücke.
+     *
+     * @param a erstes Möbelstück
+     * @param b zweites Möbelstück
+     * @return {@code true}, wenn sich die beiden Möbelstücke überlappen
+     */
+    public static boolean overlaps(Moebelstueck a, Moebelstueck b) {
+        Rectangle2D ra = new Rectangle2D(a.getPosition().getX(), a.getPosition().getY(), a.getBreite(), a.getLaenge());
+        Rectangle2D rb = new Rectangle2D(b.getPosition().getX(), b.getPosition().getY(), b.getBreite(), b.getLaenge());
+        return ra.intersects(rb);
+    }
+}

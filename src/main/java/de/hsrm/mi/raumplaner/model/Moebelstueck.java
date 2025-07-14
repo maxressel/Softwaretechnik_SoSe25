@@ -2,11 +2,19 @@ package de.hsrm.mi.raumplaner.model;
 
 import java.nio.file.Path;
 
-public class Moebelstueck extends Rectangle{ 
+import javafx.scene.paint.Paint;
+
+public class Moebelstueck extends Rectangle {
     private Position position;
 
-    public Moebelstueck(String name, int stackability, int breite, int laenge, Path icon, Position position) {
-        super(name, stackability, breite, laenge, icon);
+    public Moebelstueck() {
+        super();
+        this.position = new Position(0, 0);
+    }
+
+    public Moebelstueck(String name, int stackability, int breite, int laenge, Path icon, Position position,
+            Paint paint) {
+        super(name, stackability, breite, laenge, icon, paint);
         this.position = position;
     }
 
