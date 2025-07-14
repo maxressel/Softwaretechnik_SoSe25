@@ -57,4 +57,10 @@ public class GrundrissView extends Pane {
     public RectangleView getGrundrissRectangleView() {
         return grundrissView;
     }
+
+    public List<RectangleView> getRectangles() {
+        return rectangles;
+    }
+
+    
 }
