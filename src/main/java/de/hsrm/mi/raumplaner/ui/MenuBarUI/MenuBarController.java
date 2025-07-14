@@ -3,17 +3,15 @@ package de.hsrm.mi.raumplaner.ui.MenuBarUI;
 import java.nio.file.Path;
 
 import de.hsrm.mi.raumplaner.model.Grundriss;
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
+import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.RaumplanerUI.RaumplanerViewController;
 import de.hsrm.mi.raumplaner.utils.GrundrissImporterExporter;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 
 public class MenuBarController {
 
     private RaumplanerViewController rvc;
     private MenuBarView menubarView;
-    private Moebelstueck currentMoebelstueck;
+    private Rectangle currentMoebelstueck;
     private boolean listenersActive = false;
     private MenuBarListener menuBarListener;
 
@@ -55,7 +53,7 @@ public class MenuBarController {
      * Hauptmethode für das Ändern der Ansicht - ersetzt die alte changeSelectedView
      * aus der View
      */
-    public void changeSelectedView(boolean selected, Moebelstueck moebelstueck) {
+    public void changeSelectedView(boolean selected, Rectangle moebelstueck) {
         // Zuerst immer Listener deaktivieren, um ungewollte Updates zu vermeiden
         this.listenersActive = false;
 
@@ -82,7 +80,7 @@ public class MenuBarController {
     /**
      * Aktualisiert die TextFields mit den Werten aus dem Möbelstück
      */
-    private void updateTextFieldsFromModel(Moebelstueck moebelstueck) {
+    private void updateTextFieldsFromModel(Rectangle moebelstueck) {
         menubarView.getObjLaengeField().setText(String.valueOf(moebelstueck.getLaenge()));
         menubarView.getObjBreiteField().setText(String.valueOf(moebelstueck.getBreite()));
         menubarView.getObjWinkelField().setText(String.valueOf(moebelstueck.getWinkel()));
@@ -202,7 +200,7 @@ public class MenuBarController {
     /**
      * Getter für das aktuelle Möbelstück
      */
-    public Moebelstueck getCurrentMoebelstueck() {
+    public Rectangle getCurrentMoebelstueck() {
         return currentMoebelstueck;
     }
 

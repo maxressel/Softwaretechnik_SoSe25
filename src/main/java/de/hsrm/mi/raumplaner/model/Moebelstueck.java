@@ -4,7 +4,7 @@ import java.nio.file.Path;
 
 import javafx.scene.paint.Paint;
 
-public class Moebelstueck extends Rectangle {
+public class Moebelstueck extends Rectangle implements PositionableRectangle {
     private Position position;
 
     public Moebelstueck() {
@@ -18,10 +18,12 @@ public class Moebelstueck extends Rectangle {
         this.position = position;
     }
 
+    @Override
     public Position getPosition() {
         return position;
     }
 
+    @Override
     public void setPosition(Position position) {
         this.position = position;
     }

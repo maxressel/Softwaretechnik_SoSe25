@@ -1,10 +1,13 @@
 package de.hsrm.mi.raumplaner.ui.RaumplanerUI;
 
+import java.util.List;
 import java.util.Random;
 
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.model.PositionableRectangle;
+import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissController;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
@@ -14,6 +17,8 @@ import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarView;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuController;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuView;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
+import de.hsrm.mi.raumplaner.utils.Utils;
+import javafx.scene.control.Alert;
 import javafx.scene.paint.Paint;
 
 public class RaumplanerViewController {
@@ -39,19 +44,19 @@ public class RaumplanerViewController {
         // MenuBarListener direkt hier setzen
         menuBarController.setMenuBarListener(new MenuBarListener() {
             @Override
-            public void onLaengeChangeRequested(Moebelstueck moebelstueck, int newLaenge) {
+            public void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge) {
                 moebelstueck.setLaenge(newLaenge);
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
             }
 
             @Override
-            public void onBreiteChangeRequested(Moebelstueck moebelstueck, int newBreite) {
+            public void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite) {
                 moebelstueck.setBreite(newBreite);
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
             }
 
             @Override
-            public void onWinkelChangeRequested(Moebelstueck moebelstueck, double newWinkel) {
+            public void onWinkelChangeRequested(Rectangle moebelstueck, double newWinkel) {
                 double deltaWinkel = newWinkel - moebelstueck.getWinkel();
                 rotate(moebelstueck, deltaWinkel);
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
@@ -97,13 +102,13 @@ public class RaumplanerViewController {
      * @param moebelstueck Moebelstück, welches dem Grundstück hinzugefügt werden
      *                     soll
      */
-    public void addMoebelstueck(Moebelstueck moebelstueck, Paint paint) {
+    public void addMoebelstueck(Rectangle moebelstueck, Paint paint) {
         grundriss.getChildren().add(moebelstueck);
         RectangleView rectangleView = new RectangleView(moebelstueck);
         rectangleView.getSelectedProperty().addListener((obs, oldVal, newVal) -> {
             menuBarController.changeSelectedView(newVal, moebelstueck);
         });
-        grundrissController.addRectangle(rectangleView, moebelstueck);
+        grundrissController.addRectangle(rectangleView);
     }
 
     @Deprecated
@@ -113,14 +118,14 @@ public class RaumplanerViewController {
      * @deprecated use {@link #addMoebelstueck(Moebelstueck, Paint)} instead
      * @param moebelstueck
      */
-    public void addMoebelstueck(Moebelstueck moebelstueck) {
+    public void addMoebelstueck(Rectangle moebelstueck) {
         addMoebelstueck(moebelstueck, Paint.valueOf("#ff5555"));
     }
 
     /**
      * Aktualisiert alle Views, die das gegebene Möbelstück anzeigen
      */
-    private void updateViewsForMoebelstueck(Moebelstueck moebelstueck) {
+    private void updateViewsForMoebelstueck(Rectangle moebelstueck) {
         // Alle RectangleViews im GrundrissController durchsuchen und das entsprechende
         // aktualisieren
         if (grundrissController != null) {
@@ -128,11 +133,24 @@ public class RaumplanerViewController {
         }
     }
 
-    public void rotate(Moebelstueck moebelstueck, double delta) {
+    public void rotate(Rectangle moebelstueck, double delta) {
+        double temp = moebelstueck.getWinkel();
         moebelstueck.setWinkel((moebelstueck.getWinkel() + delta) % 360);
         if (moebelstueck.getWinkel() < 0) {
             moebelstueck.setWinkel(moebelstueck.getWinkel() + 360);
         }
+        List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
+                .filter(r -> r instanceof PositionableRectangle)
+                .toList();
+        if (!Utils.isInsideGrundriss(moebelstueck, grundriss) && Utils.canPlace(moebelstueck, moebelstuecke)) {
+            moebelstueck.setWinkel(temp);
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Ungültige Eingabe");
+            alert.setHeaderText(null);
+            alert.setContentText("Dieses Möbelstück kann so nicht rotiert werden >:(");
+            alert.show();
+        }
+
     }
 
     public RaumplanerView getRaumplanerView() {

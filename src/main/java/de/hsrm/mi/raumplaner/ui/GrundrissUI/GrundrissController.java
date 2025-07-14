@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.hsrm.mi.raumplaner.model.Grundriss;
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 
@@ -29,7 +28,7 @@ public class GrundrissController {
 
     }
 
-    public void addRectangle(RectangleView rectangleView, Moebelstueck moebelstueck) {
+    public void addRectangle(RectangleView rectangleView) {
         // Rechteck zur View hinzufügen
         grundrissView.addRectangleView(rectangleView);
 
@@ -45,16 +44,9 @@ public class GrundrissController {
     }
 
     /**
-     * Überladene Methode für Abwärtskompatibilität
-     */
-    public void addRectangle(RectangleView rectangleView) {
-        addRectangle(rectangleView, null);
-    }
-
-    /**
      * Aktualisiert die RectangleView für ein bestimmtes Möbelstück
      */
-    public void updateRectangleViewForMoebelstueck(Moebelstueck moebelstueck) {
+    public void updateRectangleViewForMoebelstueck(Rectangle moebelstueck) {
         RectangleView rectangleView = moebelViews.stream().filter(e -> e.getRectangle().equals(moebelstueck))
                 .findFirst().orElse(null); // moebelToViews.get(moebelstueck);
         if (rectangleView != null) {
