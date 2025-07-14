@@ -37,6 +37,7 @@ public class MenuBarView extends HBox {
     private Label winkelLabel;
     private TextField objWinkelField;
     private Label gradLabel;
+    private Button loeschenButton;
 
     private Label objBreiteLabel;
     private TextField objBreiteField;
@@ -96,6 +97,7 @@ public class MenuBarView extends HBox {
         winkelLabel = new Label("Winkel:");
         objWinkelField = new TextField();
         gradLabel = new Label("°");
+        loeschenButton = new Button("löschen");
 
         objWinkelField.setPrefWidth(80);
         laengeField.setPrefWidth(80);
@@ -109,6 +111,7 @@ public class MenuBarView extends HBox {
         objectGrid.add(winkelLabel, 4, 0);
         objectGrid.add(objWinkelField, 5, 0);
         objectGrid.add(gradLabel, 6, 0);
+        objectGrid.add(loeschenButton, 7, 0);
 
         objLaengeField.setPrefWidth(80);
         objBreiteField.setPrefWidth(80);
@@ -167,6 +170,10 @@ public class MenuBarView extends HBox {
 
     public Label getObjektNameLabel() {
         return objektNameLabel;
+    }
+
+    public Button getLoeschenButton() {
+        return loeschenButton;
     }
 
 }
