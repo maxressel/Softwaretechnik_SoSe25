@@ -3,16 +3,18 @@ package de.hsrm.mi.raumplaner.utils;
 import java.util.List;
 import java.util.function.Supplier;
 
+import de.hsrm.mi.raumplaner.commands.CommandManager;
+import de.hsrm.mi.raumplaner.commands.MoveCommand;
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
+import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Alert;
 import javafx.scene.layout.Pane;
-import javafx.geometry.Point2D;
 
 public class Utils {
     private Utils() {
@@ -118,6 +120,8 @@ public class Utils {
                 ((PositionableRectangle) m)
                         .setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
                 rectangleView.setStyle("");
+                CommandManager.getInstance().executeCommand(new MoveCommand(rectangleView, oldPosition[0],
+                        oldPosition[1], oldPosition[0] + dragDelta[0], oldPosition[1] + dragDelta[1]));
             }
 
         });
