@@ -66,6 +66,7 @@ public class MenuBarController {
         menubarView.getObjLaengeField().setText(String.valueOf(moebelstueck.getLaenge()));
         menubarView.getObjBreiteField().setText(String.valueOf(moebelstueck.getBreite()));
         menubarView.getObjWinkelField().setText(String.valueOf(moebelstueck.getWinkel()));
+        menubarView.getObjektNameLabel().setText(String.valueOf(moebelstueck.getName()));
     }
 
     /**
@@ -113,6 +114,7 @@ public class MenuBarController {
                 menuBarListener.onLaengeChangeRequested(currentMoebelstueck, laenge);
             }
         } catch (NumberFormatException e) {
+            e.printStackTrace();
         }
     }
 
@@ -126,6 +128,7 @@ public class MenuBarController {
                 menuBarListener.onBreiteChangeRequested(currentMoebelstueck, breite);
             }
         } catch (NumberFormatException e) {
+            e.printStackTrace();
         }
     }
 
@@ -139,6 +142,7 @@ public class MenuBarController {
                 menuBarListener.onWinkelChangeRequested(currentMoebelstueck, winkel);
             }
         } catch (NumberFormatException e) {
+            e.printStackTrace();
         }
     }
 

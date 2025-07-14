@@ -30,7 +30,7 @@ public class MenuBarView extends HBox {
 
     // Objekt
     private GridPane objectGrid;
-    private Label objektLabel;
+    private Label objektNameLabel;
     private Label objLaengeLabel;
     private TextField objLaengeField;
     private Label objCmLabel1;
@@ -66,6 +66,7 @@ public class MenuBarView extends HBox {
 
         leftSide.getStyleClass().add("menu-bar-left-side");
 
+        // when not selected
         grundrissRow = new HBox(10);
         grundrissLabel = new Label("Grundriss:");
         laengeLabel = new Label("Länge:");
@@ -75,16 +76,17 @@ public class MenuBarView extends HBox {
         breiteField = new Label("PLATZHALTER");
         cmLabel2 = new Label("cm");
 
-        objectGrid = new GridPane();
-        objectGrid.setHgap(10);
-        objectGrid.setVgap(5);
-
         grundrissRow.getChildren().addAll(
                 grundrissLabel,
                 laengeLabel, laengeField, cmLabel1,
                 breiteLabel, breiteField, cmLabel2);
 
-        objektLabel = new Label("Stuhl:");
+        // Selected
+        objectGrid = new GridPane();
+        objectGrid.setHgap(10);
+        objectGrid.setVgap(5);
+
+        objektNameLabel = new Label("Stuhl:");
         objLaengeLabel = new Label("Länge:");
         objLaengeField = new TextField();
         objCmLabel1 = new Label("cm");
@@ -100,7 +102,7 @@ public class MenuBarView extends HBox {
         breiteField.setPrefWidth(80);
 
         // Erste Zeile
-        objectGrid.add(objektLabel, 0, 0);
+        objectGrid.add(objektNameLabel, 0, 0);
         objectGrid.add(objLaengeLabel, 1, 0);
         objectGrid.add(objLaengeField, 2, 0);
         objectGrid.add(objCmLabel1, 3, 0);
@@ -161,6 +163,10 @@ public class MenuBarView extends HBox {
 
     public Button getRedoButton() {
         return redoButton;
+    }
+
+    public Label getObjektNameLabel() {
+        return objektNameLabel;
     }
 
 }

@@ -36,7 +36,7 @@ public class RectangleView extends Pane {
         stack.setPrefSize(rectangle.getBreite(), rectangle.getLaenge());
         getChildren().add(stack);
         if (rectangle instanceof Moebelstueck) {
-            Utils.makeDraggable(this, rectangle, () -> this.draggable);
+            Utils.makeDraggable(this, () -> this.draggable);
         }
 
         // Initial auf Position setzen
@@ -93,6 +93,10 @@ public class RectangleView extends Pane {
 
     public boolean wasDragged() {
         return wasDragged;
+    }
+
+    public void setWasDragged(boolean wasDragged) {
+        this.wasDragged = wasDragged;
     }
 
     public boolean isDraggable() {

@@ -5,7 +5,6 @@ import java.util.function.Supplier;
 
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
-import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.layout.Pane;
@@ -13,6 +12,7 @@ import javafx.scene.layout.Pane;
 public class Utils {
     private Utils() {
     }
+
     /**
      * Macht ein Pane draggable. Aktualisiert ggf. die Position im zugehörigen
      * Rectangle und überprüft beim Loslassen, ob die neue Position gültig ist.
@@ -23,48 +23,48 @@ public class Utils {
      * @param rectangle   das zugehörige Modell
      * @param isDraggable Supplier, der angibt, ob Drag aktuell erlaubt ist
      */
-    public static void makeDraggable(Pane node, Rectangle rectangle, Supplier<Boolean> isDraggable) {
+    public static void makeDraggable(RectangleView rectangleView, Supplier<Boolean> isDraggable) {
         final double[] dragDelta = new double[2];
         final double[] oldPosition = new double[2];
 
-        node.setOnMousePressed(e -> {
+        rectangleView.setOnMousePressed(e -> {
             if (!isDraggable.get())
                 return;
-
-            dragDelta[0] = e.getSceneX() - node.getLayoutX();
-            dragDelta[1] = e.getSceneY() - node.getLayoutY();
+            rectangleView.setWasDragged(false);
+            dragDelta[0] = e.getSceneX() - rectangleView.getLayoutX();
+            dragDelta[1] = e.getSceneY() - rectangleView.getLayoutY();
 
             // hier alte Position merken
-            oldPosition[0] = node.getLayoutX();
-            oldPosition[1] = node.getLayoutY();
-            node.toFront();
+            oldPosition[0] = rectangleView.getLayoutX();
+            oldPosition[1] = rectangleView.getLayoutY();
+            rectangleView.toFront();
         });
 
-        node.setOnMouseDragged(e -> {
+        rectangleView.setOnMouseDragged(e -> {
             if (!isDraggable.get())
                 return;
-
+            rectangleView.setWasDragged(true);
             double newX = e.getSceneX() - dragDelta[0];
             double newY = e.getSceneY() - dragDelta[1];
 
-            Pane parent = (Pane) node.getParent();
+            Pane parent = (Pane) rectangleView.getParent();
             if (parent != null) {
-                newX = Math.max(0, Math.min(newX, parent.getWidth() - node.getWidth()));
-                newY = Math.max(0, Math.min(newY, parent.getHeight() - node.getHeight()));
+                newX = Math.max(0, Math.min(newX, parent.getWidth() - rectangleView.getWidth()));
+                newY = Math.max(0, Math.min(newY, parent.getHeight() - rectangleView.getHeight()));
             }
 
-            node.setLayoutX(newX);
-            node.setLayoutY(newY);
+            rectangleView.setLayoutX(newX);
+            rectangleView.setLayoutY(newY);
 
-            if (rectangle instanceof Moebelstueck) {
-                ((Moebelstueck) rectangle).setPosition(new Position((int) newX, (int) newY));
+            if (rectangleView.getRectangle() instanceof Moebelstueck) {
+                ((Moebelstueck) rectangleView.getRectangle()).setPosition(new Position((int) newX, (int) newY));
             }
         });
-        node.setOnMouseReleased(e -> {
+        rectangleView.setOnMouseReleased(e -> {
             if (!isDraggable.get())
                 return;
 
-            Pane parent = (Pane) node.getParent();
+            Pane parent = (Pane) rectangleView.getParent();
 
             // dynamisch: alle anderen Möbel auf dem Grundriss
             var alle = parent.getChildren().stream()
@@ -72,17 +72,17 @@ public class Utils {
                     .map(c -> ((RectangleView) c).getRectangle())
                     .map(r -> (Moebelstueck) r)
                     .toList();
-            Moebelstueck m = (Moebelstueck) rectangle;
+            Moebelstueck m = (Moebelstueck) rectangleView.getRectangle();
             if (!Utils.canPlace(m, alle)) {
                 // zurücksetzen
-                node.setLayoutX(oldPosition[0]);
-                node.setLayoutY(oldPosition[1]);
+                rectangleView.setLayoutX(oldPosition[0]);
+                rectangleView.setLayoutY(oldPosition[1]);
                 m.setPosition(new Position((int) oldPosition[0], (int) oldPosition[1]));
                 System.out.println("Ungültige Platzierung!");
-                node.setStyle("-fx-border-color: red;");
+                rectangleView.setStyle("-fx-border-color: red;");
             } else {
-                m.setPosition(new Position((int) node.getLayoutX(), (int) node.getLayoutY()));
-                node.setStyle("");
+                m.setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
+                rectangleView.setStyle("");
             }
 
         });
