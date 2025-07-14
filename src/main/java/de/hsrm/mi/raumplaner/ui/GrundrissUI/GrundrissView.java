@@ -23,17 +23,30 @@ public class GrundrissView extends Pane {
         label.toFront();
         getChildren().add(label);
 
+        initGrundriss(grundriss);
+        refresh();
+    }
+
+    private void initGrundriss(Grundriss grundriss) {
         grundrissView = new RectangleView(grundriss, Paint.valueOf("#AAAABB"));
         grundrissView.setDraggable(false); // Grundriss nicht draggable
         addRectangleView(grundrissView);
-        refresh();
-
-        // this.widthProperty() // TODO Resizing von grundriss und Möbelstücken
     }
 
     public void addRectangleView(RectangleView rectangleView) {
         rectangles.add(rectangleView);
+        refresh();
+    }
 
+    /**
+     * Synchronisiert die RectangleViews mit den im Grundriss liegenden Werten
+     */
+    public void syncRectanglesViews(Grundriss grundriss) {
+        rectangles.clear();
+        initGrundriss(grundriss);
+        grundriss.getChildren().forEach(e -> {
+            rectangles.add(new RectangleView(e, Paint.valueOf("#73be40ff")));
+        });
         refresh();
     }
 
@@ -44,5 +57,5 @@ public class GrundrissView extends Pane {
 
     public RectangleView getGrundrissRectangleView() {
         return grundrissView;
-    }    
+    }
 }

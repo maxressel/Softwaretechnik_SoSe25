@@ -1,8 +1,6 @@
 package de.hsrm.mi.raumplaner.model;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Collection;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -16,17 +14,15 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = Grundriss.class, name = "grundriss"),
         @JsonSubTypes.Type(value = Moebelstueck.class, name = "moebelstueck")
 })
-public class Rectangle {
+public abstract class Rectangle {
     protected String name;
     protected int stackability;
     protected int breite;
     protected int laenge;
     protected double winkel;
     protected Path icon;
-    protected Collection<Rectangle> children;
 
     public Rectangle() {
-        children = new ArrayList<>();
     }
 
     public Rectangle(String name, int stackability, int breite, int laenge, Path icon) {
@@ -35,7 +31,6 @@ public class Rectangle {
         this.breite = breite;
         this.laenge = laenge;
         this.icon = icon;
-        children = new ArrayList<>();
     }
 
     public String getIcon() {
@@ -76,14 +71,6 @@ public class Rectangle {
 
     public void setLaenge(int laenge) {
         this.laenge = laenge;
-    }
-
-    public Collection<Rectangle> getChildren() {
-        return children;
-    }
-
-    public void setChildren(Collection<Rectangle> children) {
-        this.children = children;
     }
 
     public double getWinkel() {

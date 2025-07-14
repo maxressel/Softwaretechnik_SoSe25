@@ -4,18 +4,21 @@ import java.nio.file.Path;
 
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
+import de.hsrm.mi.raumplaner.ui.RaumplanerUI.RaumplanerViewController;
 import de.hsrm.mi.raumplaner.utils.GrundrissImporterExporter;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 
 public class MenuBarController {
 
+    private RaumplanerViewController rvc;
     private MenuBarView menubarView;
     private Moebelstueck currentMoebelstueck;
     private boolean listenersActive = false;
     private MenuBarListener menuBarListener;
 
-    public MenuBarController() {
+    public MenuBarController(RaumplanerViewController rvc) {
+        this.rvc = rvc;
         menubarView = new MenuBarView();
         setupTextFieldListeners();
         setupExportImportButton();
@@ -39,9 +42,12 @@ public class MenuBarController {
     private void setupExportImportButton() {
         menubarView.getExportButton().setOnMouseClicked(click -> {
             GrundrissImporterExporter.exportData(Path.of("raumplaner.json"));
+            System.out.println("Exportiert");
         });
         menubarView.getImportButton().setOnMouseClicked(click -> {
             GrundrissImporterExporter.importData(Path.of("raumplaner.json"));
+            rvc.getGrundrissView().syncRectanglesViews(Grundriss.getInstance());
+            System.out.println("Importiert");
         });
     }
 
