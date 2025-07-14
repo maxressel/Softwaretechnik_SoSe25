@@ -1,9 +1,9 @@
 package de.hsrm.mi.raumplaner.ui.RectangleUI;
 
-import de.hsrm.mi.raumplaner.Utils;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.Rectangle;
+import de.hsrm.mi.raumplaner.utils.Utils;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.control.Label;

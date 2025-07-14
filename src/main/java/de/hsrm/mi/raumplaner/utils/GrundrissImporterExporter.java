@@ -1,14 +1,11 @@
-package de.hsrm.mi.raumplaner;
+package de.hsrm.mi.raumplaner.utils;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import de.hsrm.mi.raumplaner.model.Grundriss;
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
-import de.hsrm.mi.raumplaner.model.Position;
 
 public final class GrundrissImporterExporter {
 
@@ -17,9 +14,9 @@ public final class GrundrissImporterExporter {
     private GrundrissImporterExporter() {
     }
 
-    public static Grundriss importData(String path) {
+    public static Grundriss importData(Path path) {
         try {
-            Grundriss deserialized = mapper.readValue(new File(path), Grundriss.class);
+            Grundriss deserialized = mapper.readValue(path.toFile(), Grundriss.class);
             Grundriss instance = Grundriss.getInstance();
             instance.setName(deserialized.getName());
             instance.setBreite(deserialized.getBreite());
@@ -59,9 +56,9 @@ public final class GrundrissImporterExporter {
     // }
     // }
 
-    public static boolean exportData(String path, Grundriss grundriss) {
+    public static boolean exportData(Path path) {
         try {
-            mapper.writeValue(new File(path), grundriss);
+            mapper.writeValue(path.toFile(), Grundriss.getInstance());
             return true;
         } catch (IOException e) {
             System.err.println("Fehler beim Schreiben des Grundriss als JSON: " + e.getMessage());

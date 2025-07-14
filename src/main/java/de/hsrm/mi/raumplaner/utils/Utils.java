@@ -1,4 +1,4 @@
-package de.hsrm.mi.raumplaner;
+package de.hsrm.mi.raumplaner.utils;
 
 import java.util.List;
 import java.util.function.Supplier;
