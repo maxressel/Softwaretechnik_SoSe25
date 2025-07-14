@@ -6,6 +6,7 @@ import java.util.Random;
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissController;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
@@ -100,7 +101,7 @@ public class RaumplanerViewController {
      * @deprecated use {@link #addMoebelstueck(Moebelstueck, Paint)} instead
      * @param moebelstueck
      */
-    public void addMoebelstueck(Moebelstueck moebelstueck) {
+    public void addMoebelstueck(Rectangle moebelstueck) {
         addMoebelstueck(moebelstueck, Paint.valueOf("#ff5555"));
     }
 
@@ -121,9 +122,8 @@ public class RaumplanerViewController {
         if (moebelstueck.getWinkel() < 0) {
             moebelstueck.setWinkel(moebelstueck.getWinkel() + 360);
         }
-        List<Moebelstueck> moebelstuecke = grundriss.getChildren().stream()
-                .filter(r -> r instanceof Moebelstueck)
-                .map(r -> (Moebelstueck) r)
+        List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
+                .filter(r -> r instanceof PositionableRectangle)
                 .toList();
         if (!Utils.isInsideGrundriss(moebelstueck, grundriss) && Utils.canPlace(moebelstueck, moebelstuecke)) {
             moebelstueck.setWinkel(temp);
