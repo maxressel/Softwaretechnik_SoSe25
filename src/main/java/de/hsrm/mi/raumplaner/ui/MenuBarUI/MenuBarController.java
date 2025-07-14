@@ -1,8 +1,6 @@
 package de.hsrm.mi.raumplaner.ui.MenuBarUI;
 
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 
 public class MenuBarController {
 
@@ -66,42 +64,48 @@ public class MenuBarController {
         menubarView.getObjLaengeField().setText(String.valueOf(moebelstueck.getLaenge()));
         menubarView.getObjBreiteField().setText(String.valueOf(moebelstueck.getBreite()));
         menubarView.getObjWinkelField().setText(String.valueOf(moebelstueck.getWinkel()));
-        menubarView.getObjektNameLabel().setText(String.valueOf(moebelstueck.getName()));
     }
 
     /**
      * Richtet die Listener für die TextFields ein
      */
     private void setupTextFieldListeners() {
-        // Listener für Länge
-        menubarView.getObjLaengeField().textProperty().addListener(new ChangeListener<String>() {
-            @Override
-            public void changed(ObservableValue<? extends String> observable, String oldValue, String newValue) {
-                if (listenersActive && currentMoebelstueck != null) {
-                    onLaengeChanged(newValue);
-                }
+        // Listener für Länge - bei Enter oder Focus Lost
+        menubarView.getObjLaengeField().setOnAction(e -> {
+            if (listenersActive && currentMoebelstueck != null) {
+                onLaengeChanged(menubarView.getObjLaengeField().getText());
+            }
+        });
+        menubarView.getObjLaengeField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
+            if (!newFocus && listenersActive && currentMoebelstueck != null) {
+                onLaengeChanged(menubarView.getObjLaengeField().getText());
             }
         });
 
-        // Listener für Breite
-        menubarView.getObjBreiteField().textProperty().addListener(new ChangeListener<String>() {
-            @Override
-            public void changed(ObservableValue<? extends String> observable, String oldValue, String newValue) {
-                if (listenersActive && currentMoebelstueck != null) {
-                    onBreiteChanged(newValue);
-                }
+        // Listener für Breite - bei Enter oder Focus Lost
+        menubarView.getObjBreiteField().setOnAction(e -> {
+            if (listenersActive && currentMoebelstueck != null) {
+                onBreiteChanged(menubarView.getObjBreiteField().getText());
+            }
+        });
+        menubarView.getObjBreiteField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
+            if (!newFocus && listenersActive && currentMoebelstueck != null) {
+                onBreiteChanged(menubarView.getObjBreiteField().getText());
             }
         });
 
-        // Listener für Winkel
-        menubarView.getObjWinkelField().textProperty().addListener(new ChangeListener<String>() {
-            @Override
-            public void changed(ObservableValue<? extends String> observable, String oldValue, String newValue) {
-                if (listenersActive && currentMoebelstueck != null) {
-                    onWinkelChanged(newValue);
-                }
+        // Listener für Winkel - bei Enter oder Focus Lost
+        menubarView.getObjWinkelField().setOnAction(e -> {
+            if (listenersActive && currentMoebelstueck != null) {
+                onWinkelChanged(menubarView.getObjWinkelField().getText());
             }
         });
+        menubarView.getObjWinkelField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
+            if (!newFocus && listenersActive && currentMoebelstueck != null) {
+                onWinkelChanged(menubarView.getObjWinkelField().getText());
+            }
+        });
+
     }
 
     /**
@@ -109,12 +113,22 @@ public class MenuBarController {
      */
     private void onLaengeChanged(String newValue) {
         try {
+            // Leere oder null Werte ignorieren - TextField auf alten Wert zurücksetzen
+            if (newValue == null || newValue.trim().isEmpty()) {
+                menubarView.getObjLaengeField().setText(String.valueOf(currentMoebelstueck.getLaenge()));
+                return;
+            }
+
             int laenge = Integer.parseInt(newValue);
             if (laenge > 0 && menuBarListener != null && currentMoebelstueck != null) {
                 menuBarListener.onLaengeChangeRequested(currentMoebelstueck, laenge);
+            } else {
+                // Ungültiger Wert (z.B. <= 0) - TextField auf alten Wert zurücksetzen
+                menubarView.getObjLaengeField().setText(String.valueOf(currentMoebelstueck.getLaenge()));
             }
         } catch (NumberFormatException e) {
-            e.printStackTrace();
+            // Ungültige Eingaben - TextField auf alten Wert zurücksetzen
+            menubarView.getObjLaengeField().setText(String.valueOf(currentMoebelstueck.getLaenge()));
         }
     }
 
@@ -123,12 +137,22 @@ public class MenuBarController {
      */
     private void onBreiteChanged(String newValue) {
         try {
+            // Leere oder null Werte ignorieren - TextField auf alten Wert zurücksetzen
+            if (newValue == null || newValue.trim().isEmpty()) {
+                menubarView.getObjBreiteField().setText(String.valueOf(currentMoebelstueck.getBreite()));
+                return;
+            }
+
             int breite = Integer.parseInt(newValue);
             if (breite > 0 && menuBarListener != null && currentMoebelstueck != null) {
                 menuBarListener.onBreiteChangeRequested(currentMoebelstueck, breite);
+            } else {
+                // Ungültiger Wert (z.B. <= 0) - TextField auf alten Wert zurücksetzen
+                menubarView.getObjBreiteField().setText(String.valueOf(currentMoebelstueck.getBreite()));
             }
         } catch (NumberFormatException e) {
-            e.printStackTrace();
+            // Ungültige Eingaben - TextField auf alten Wert zurücksetzen
+            menubarView.getObjBreiteField().setText(String.valueOf(currentMoebelstueck.getBreite()));
         }
     }
 
@@ -137,12 +161,19 @@ public class MenuBarController {
      */
     private void onWinkelChanged(String newValue) {
         try {
+            // Leere oder null Werte ignorieren - alten Wert beibehalten
+            if (newValue == null || newValue.trim().isEmpty()) {
+                menubarView.getObjWinkelField().setText(String.valueOf(currentMoebelstueck.getWinkel()));
+                return;
+            }
+
             double winkel = Double.parseDouble(newValue);
-            if (winkel >= 0 && winkel < 360 && menuBarListener != null && currentMoebelstueck != null) {
+            if (menuBarListener != null && currentMoebelstueck != null) {
                 menuBarListener.onWinkelChangeRequested(currentMoebelstueck, winkel);
             }
         } catch (NumberFormatException e) {
-            e.printStackTrace();
+            // Ungültige Eingaben - TextField auf alten Wert zurücksetzen
+            menubarView.getObjWinkelField().setText(String.valueOf(currentMoebelstueck.getWinkel()));
         }
     }
 
