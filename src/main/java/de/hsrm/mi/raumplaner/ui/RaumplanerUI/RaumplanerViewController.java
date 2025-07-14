@@ -61,7 +61,57 @@ public class RaumplanerViewController {
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
             }
 
+            @Override
+            public void onGrundrissLaengeChangeRequested(Grundriss grundriss, int newLaenge) {
+                System.out.println("Raumplaner Listener erreicht");
+                // Prüfen ob Grundriss leer ist
+                if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
+                    grundriss.setLaenge(newLaenge);
+                    // TextField mit neuem Wert aktualisieren
+                    menuBarController.updateGrundrissFields();
+                    grundrissController.updateGrundrissSize();
+                } else {
+                    // Fehlermeldung anzeigen
+                    Alert alert = new Alert(Alert.AlertType.WARNING);
+                    alert.setTitle("Änderung nicht möglich");
+                    alert.setHeaderText(null);
+                    alert.setContentText(
+                            "Die Grundriss-Länge kann nur geändert werden, wenn keine Möbelstücke vorhanden sind!");
+                    alert.showAndWait();
+
+                    // TextField auf alten Wert zurücksetzen
+                    menuBarController.updateGrundrissFields();
+                    grundrissController.updateGrundrissSize();
+                }
+            }
+
+            @Override
+            public void onGrundrissBreiteChangeRequested(Grundriss grundriss, int newBreite) {
+                // Prüfen ob Grundriss leer ist
+                if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
+                    grundriss.setBreite(newBreite);
+                    // TextField mit neuem Wert aktualisieren
+                    menuBarController.updateGrundrissFields();
+                    grundrissController.updateGrundrissSize();
+                    raumplanerView.updateGrundrissBreite(newBreite);
+                } else {
+                    // Fehlermeldung anzeigen
+                    Alert alert = new Alert(Alert.AlertType.WARNING);
+                    alert.setTitle("Änderung nicht möglich");
+                    alert.setHeaderText(null);
+                    alert.setContentText(
+                            "Die Grundriss-Breite kann nur geändert werden, wenn keine Möbelstücke vorhanden sind!");
+                    alert.showAndWait();
+
+                    // TextField auf alten Wert zurücksetzen
+                    menuBarController.updateGrundrissFields();
+                    grundrissController.updateGrundrissSize();
+                }
+            }
+
         });
+
+        menuBarController.updateGrundrissFields();
 
         menuBarController.getMenubarView().getLoeschenButton().setOnAction(e -> {
             deleteMoebelstueck(menuBarController.getCurrentMoebelstueck());

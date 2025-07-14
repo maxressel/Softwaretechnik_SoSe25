@@ -100,6 +100,10 @@ public class GrundrissController {
         }
     }
 
+    public void updateGrundrissSize() {
+        grundrissView.refreshGrundriss();
+    }
+
     public GrundrissView getGrundrissView() {
         return grundrissView;
     }

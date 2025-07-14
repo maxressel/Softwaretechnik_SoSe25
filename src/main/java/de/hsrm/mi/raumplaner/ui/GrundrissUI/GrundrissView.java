@@ -54,6 +54,10 @@ public class GrundrissView extends Pane {
         getChildren().addAll(rectangles);
     }
 
+    public void refreshGrundriss() {
+        grundrissView.updateFromModel();
+    }
+
     public RectangleView getGrundrissRectangleView() {
         return grundrissView;
     }
@@ -62,5 +66,4 @@ public class GrundrissView extends Pane {
         return rectangles;
     }
 
-    
 }

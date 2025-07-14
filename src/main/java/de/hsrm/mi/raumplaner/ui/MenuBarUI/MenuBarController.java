@@ -126,10 +126,31 @@ public class MenuBarController {
             }
         });
 
+        // Listener für Grundriss Länge - bei Enter oder Focus Lost
+        menubarView.getLaengeField().setOnAction(e -> {
+            onGrundrissLaengeChanged(menubarView.getLaengeField().getText());
+        });
+        menubarView.getLaengeField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
+            if (!newFocus) {
+                onGrundrissLaengeChanged(menubarView.getLaengeField().getText());
+            }
+        });
+
+        // Listener für Grundriss Breite - bei Enter oder Focus Lost
+        menubarView.getBreiteField().setOnAction(e -> {
+            onGrundrissBreiteChanged(menubarView.getBreiteField().getText());
+        });
+        menubarView.getBreiteField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
+            if (!newFocus) {
+                onGrundrissBreiteChanged(menubarView.getBreiteField().getText());
+            }
+        });
+
     }
 
     /**
      * Wird aufgerufen, wenn sich die Länge ändert
+     * Überprüft Eingabe vor weitergebung an Controller
      */
     private void onLaengeChanged(String newValue) {
         try {
@@ -195,6 +216,93 @@ public class MenuBarController {
             // Ungültige Eingaben - TextField auf alten Wert zurücksetzen
             menubarView.getObjWinkelField().setText(String.valueOf(currentMoebelstueck.getWinkel()));
         }
+    }
+
+    /**
+     * Wird aufgerufen, wenn sich die Grundriss-Länge ändert
+     */
+    private void onGrundrissLaengeChanged(String newValue) {
+        try {
+            // Leere oder null Werte ignorieren - TextField auf alten Wert zurücksetzen
+            if (newValue == null || newValue.trim().isEmpty()) {
+                if (rvc != null) {
+                    menubarView.getLaengeField()
+                            .setText(String.valueOf(rvc.getGrundriss().getLaenge()));
+                }
+                return;
+            }
+
+            int laenge = Integer.parseInt(newValue);
+            if (laenge > 0 && menuBarListener != null && rvc != null) {
+                menuBarListener.onGrundrissLaengeChangeRequested(rvc.getGrundriss(), laenge);
+            } else {
+                // Ungültiger Wert - TextField zurücksetzen
+                if (rvc != null) {
+                    menubarView.getLaengeField()
+                            .setText(String.valueOf(rvc.getGrundriss().getLaenge()));
+                }
+            }
+        } catch (NumberFormatException e) {
+            // Ungültige Eingaben - TextField zurücksetzen
+            if (rvc != null) {
+                menubarView.getLaengeField()
+                        .setText(String.valueOf(rvc.getGrundriss().getLaenge()));
+            }
+        }
+    }
+
+    /**
+     * Wird aufgerufen, wenn sich die Grundriss-Breite ändert
+     */
+    private void onGrundrissBreiteChanged(String newValue) {
+        try {
+            // Leere oder null Werte ignorieren - TextField auf alten Wert zurücksetzen
+            if (newValue == null || newValue.trim().isEmpty()) {
+                if (rvc != null) {
+                    menubarView.getBreiteField()
+                            .setText(String.valueOf(rvc.getGrundriss().getBreite()));
+                }
+                return;
+            }
+
+            int breite = Integer.parseInt(newValue);
+            if (breite > 0 && menuBarListener != null && rvc != null) {
+                // ✅ Grundriss-Instanz mitgeben
+                menuBarListener.onGrundrissBreiteChangeRequested(rvc.getGrundriss(), breite);
+            } else {
+                // Ungültiger Wert - TextField zurücksetzen
+                if (rvc != null) {
+                    menubarView.getBreiteField()
+                            .setText(String.valueOf(rvc.getGrundriss().getBreite()));
+                }
+            }
+        } catch (NumberFormatException e) {
+            // Ungültige Eingaben - TextField zurücksetzen
+            if (rvc != null) {
+                menubarView.getBreiteField()
+                        .setText(String.valueOf(rvc.getGrundriss().getBreite()));
+            }
+        }
+    }
+
+    /**
+     * Aktualisiert die Grundriss-TextFields mit den aktuellen Werten
+     */
+    public void updateGrundrissFields() {
+        if (rvc != null) {
+            Grundriss grundriss = rvc.getGrundriss();
+            listenersActive = false; // Listener temporär deaktivieren
+
+            menubarView.getLaengeField().setText(String.valueOf(grundriss.getLaenge()));
+            menubarView.getBreiteField().setText(String.valueOf(grundriss.getBreite()));
+
+            listenersActive = true; // Listener wieder aktivieren
+        }
+    }
+
+    private void showValidationError(String message) {
+        // Einfache Konsolen-Ausgabe oder Alert - je nach Präferenz
+        System.err.println("Validierungsfehler: " + message);
     }
 
     /**

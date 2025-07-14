@@ -1,5 +1,6 @@
 package de.hsrm.mi.raumplaner.ui.MenuBarUI;
 
+import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 
 /**
@@ -22,4 +23,8 @@ public interface MenuBarListener {
      * Wird aufgerufen, wenn eine Winkeländerung angefordert wird
      */
     void onWinkelChangeRequested(Rectangle moebelstueck, double newWinkel);
+
+    void onGrundrissLaengeChangeRequested(Grundriss grundriss, int newLaenge);
+
+    void onGrundrissBreiteChangeRequested(Grundriss grundriss, int newBreite);
 }
