@@ -114,4 +114,29 @@ public class RectangleView extends Pane {
     public BooleanProperty getSelectedProperty() {
         return selected;
     }
+
+        @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((rectangle == null) ? 0 : rectangle.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        RectangleView other = (RectangleView) obj;
+        if (rectangle == null) {
+            if (other.rectangle != null)
+                return false;
+        } else if (!rectangle.equals(other.rectangle))
+            return false;
+        return true;
+    }
 }

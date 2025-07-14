@@ -105,4 +105,45 @@ public abstract class Rectangle {
     public void setPaint(Paint paint) {
         this.paint = paint;
     }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((name == null) ? 0 : name.hashCode());
+        result = prime * result + stackability;
+        result = prime * result + breite;
+        result = prime * result + laenge;
+        long temp;
+        temp = Double.doubleToLongBits(winkel);
+        result = prime * result + (int) (temp ^ (temp >>> 32));
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        Rectangle other = (Rectangle) obj;
+        if (name == null) {
+            if (other.name != null)
+                return false;
+        } else if (!name.equals(other.name))
+            return false;
+        if (stackability != other.stackability)
+            return false;
+        if (breite != other.breite)
+            return false;
+        if (laenge != other.laenge)
+            return false;
+        if (Double.doubleToLongBits(winkel) != Double.doubleToLongBits(other.winkel))
+            return false;
+        return true;
+    }
+
+    
 }
