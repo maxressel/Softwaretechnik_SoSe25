@@ -8,10 +8,14 @@ import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
+import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
+import javafx.util.Duration;
+import javafx.animation.PauseTransition;
 import javafx.geometry.Point2D;
 
 public class Utils {
@@ -36,17 +40,23 @@ public class Utils {
     }
 
     /**
-     * Macht ein {@link RectangleView} draggable. Während des Ziehens wird die
-     * Position
-     * des zugehörigen Modells ({@link Moebelstueck}) laufend aktualisiert.
+     * Macht ein {@link RectangleView} draggable.
+     * 
+     * Während des Ziehens wird die Position des zugehörigen Modells
+     * ({@link Rectangle})
+     * laufend aktualisiert. Das Ziehen wird so eingeschränkt, dass das Möbelstück
+     * (inkl. Rotation)
+     * nicht außerhalb des Grundrisses platziert werden kann.
      * 
      * Beim Loslassen wird überprüft, ob die neue Position gültig ist
-     * (d. h. keine unzulässige Überlappung mit anderen Möbelstücken gemäß den
-     * Stapelregeln). Ist die Platzierung unzulässig, wird das Möbelstück an seine
-     * alte Position zurückgesetzt und eine Warnmeldung angezeigt.
-     *
-     * Während des Ziehens wird das {@code RectangleView} im Vordergrund gehalten
-     * und innerhalb der Grenzen seines Parent-Panes bewegt.
+     * (keine unzulässige Überlappung mit anderen Möbelstücken und innerhalb des
+     * Grundrisses).
+     * Ist die Platzierung unzulässig, wird das Möbelstück an seine alte Position
+     * zurückgesetzt,
+     * für kurze Zeit mit einem roten Rand markiert und eine Info-Nachricht
+     * angezeigt.
+     * 
+     * Während des Ziehens wird das {@code RectangleView} im Vordergrund gehalten.
      *
      * @param rectangleView das {@link RectangleView}, das gezogen werden soll
      * @param isDraggable   Supplier, der angibt, ob das Ziehen aktuell erlaubt ist
@@ -62,7 +72,6 @@ public class Utils {
             dragDelta[0] = e.getSceneX() - rectangleView.getLayoutX();
             dragDelta[1] = e.getSceneY() - rectangleView.getLayoutY();
 
-            // hier alte Position merken
             oldPosition[0] = rectangleView.getLayoutX();
             oldPosition[1] = rectangleView.getLayoutY();
             rectangleView.toFront();
@@ -71,29 +80,73 @@ public class Utils {
         rectangleView.setOnMouseDragged(e -> {
             if (!isDraggable.get())
                 return;
+
             rectangleView.setWasDragged(true);
+
             double newX = e.getSceneX() - dragDelta[0];
             double newY = e.getSceneY() - dragDelta[1];
 
             Pane parent = (Pane) rectangleView.getParent();
-            if (parent != null) {
-                newX = Math.max(0, Math.min(newX, parent.getWidth() - rectangleView.getWidth()));
-                newY = Math.max(0, Math.min(newY, parent.getHeight() - rectangleView.getHeight()));
-            }
+
+            double grundrissBreite = parent.getWidth();
+            double grundrissHöhe = parent.getHeight();
 
             rectangleView.setLayoutX(newX);
             rectangleView.setLayoutY(newY);
 
-            if (rectangleView.getRectangle() instanceof PositionableRectangle) {
-                ((PositionableRectangle) rectangleView.getRectangle())
-                        .setPosition(new Position((int) newX, (int) newY));
+            Rectangle r = rectangleView.getRectangle();
+
+            Point2D[] corners = Utils.getCornersAt(r, newX, newY);
+
+            double minX = corners[0].getX();
+            double minY = corners[0].getY();
+            double maxX = minX;
+            double maxY = minY;
+
+            for (int i = 1; i < 4; i++) {
+                double x = corners[i].getX();
+                double y = corners[i].getY();
+                if (x < minX)
+                    minX = x;
+                if (y < minY)
+                    minY = y;
+                if (x > maxX)
+                    maxX = x;
+                if (y > maxY)
+                    maxY = y;
+            }
+
+            double dx = 0, dy = 0;
+            if (minX < 0)
+                dx = -minX;
+            if (maxX > grundrissBreite)
+                dx = grundrissBreite - maxX;
+            if (minY < 0)
+                dy = -minY;
+            if (maxY > grundrissHöhe)
+                dy = grundrissHöhe - maxY;
+
+            newX += dx;
+            newY += dy;
+
+            rectangleView.setLayoutX(newX);
+            rectangleView.setLayoutY(newY);
+
+            if (r instanceof PositionableRectangle pr) {
+                pr.setPosition(new Position((int) newX, (int) newY));
             }
         });
         rectangleView.setOnMouseReleased(e -> {
             if (!isDraggable.get())
                 return;
-
+            System.out.println("Winkel von m: " + rectangleView.getRectangle().getWinkel());
             Pane parent = (Pane) rectangleView.getParent();
+            RectangleView grundrissView = parent.getChildren().stream()
+                    .filter(c -> c instanceof RectangleView rv && rv.getRectangle() instanceof Grundriss)
+                    .map(c -> (RectangleView) c)
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("GrundrissView nicht gefunden"));
+            Grundriss grundriss = (Grundriss) grundrissView.getRectangle();
 
             // dynamisch: alle anderen Möbel auf dem Grundriss
             var alle = parent.getChildren().stream()
@@ -102,18 +155,20 @@ public class Utils {
                     .map(r -> (Rectangle) r)
                     .toList();
             Rectangle m = rectangleView.getRectangle();
-            if (!Utils.canPlace(m, alle)) {
+            if (!Utils.canPlace(m, alle) || !Utils.isInsideGrundriss(m, grundriss)) {
+                String msg = Utils.canPlace(m, alle) ? "Unzulässige Position!"
+                            : "Illegales Stapeln wurde verhindert!";
                 // zurücksetzen
                 rectangleView.setLayoutX(oldPosition[0]);
                 rectangleView.setLayoutY(oldPosition[1]);
                 ((PositionableRectangle) m).setPosition(new Position((int) oldPosition[0], (int) oldPosition[1]));
                 System.out.println("Ungültige Platzierung!");
-                Alert alert = new Alert(Alert.AlertType.WARNING);
-                alert.setTitle("Ungültige Platzierung");
-                alert.setHeaderText(null);
-                alert.setContentText("Dieses Möbelstück kann hier nicht platziert werden!");
-                alert.show();
+                // Utils.showWarning("illegale Verschiebung!");
                 rectangleView.setStyle("-fx-border-color: red;");
+                PauseTransition pause = new PauseTransition(Duration.seconds(1));
+                pause.setOnFinished(ev -> rectangleView.setStyle(""));
+                pause.play();
+                showInfo(parent, msg, 10, 10);
             } else {
                 ((PositionableRectangle) m)
                         .setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
@@ -269,6 +324,46 @@ public class Utils {
     }
 
     /**
+     * Berechnet die vier Eckpunkte eines {@link Rectangle} an einer beliebigen
+     * Position.
+     * 
+     * Dabei werden Position, Breite, Länge und Rotation des Rechtecks
+     * berücksichtigt
+     * und die Eckpunkte in Weltkoordinaten zurückgegeben.
+     * 
+     * @param r    das {@link Rectangle}, dessen Ecken berechnet werden
+     * @param posX die linke obere X-Position, an der das Rechteck platziert ist
+     * @param posY die linke obere Y-Position, an der das Rechteck platziert ist
+     * @return Array mit den vier Eckpunkten im Uhrzeigersinn, beginnend oben links
+     */
+    public static Point2D[] getCornersAt(Rectangle r, double posX, double posY) {
+        double breite = r.getBreite();
+        double laenge = r.getLaenge();
+        double winkelGrad = r.getWinkel();
+
+        double cx = posX + breite / 2.0;
+        double cy = posY + laenge / 2.0;
+        double theta = Math.toRadians(winkelGrad);
+
+        Point2D[] local = {
+                new Point2D(-breite / 2, -laenge / 2),
+                new Point2D(breite / 2, -laenge / 2),
+                new Point2D(breite / 2, laenge / 2),
+                new Point2D(-breite / 2, laenge / 2)
+        };
+
+        Point2D[] world = new Point2D[4];
+        for (int i = 0; i < 4; i++) {
+            double x = local[i].getX();
+            double y = local[i].getY();
+            double rotatedX = x * Math.cos(theta) - y * Math.sin(theta);
+            double rotatedY = x * Math.sin(theta) + y * Math.cos(theta);
+            world[i] = new Point2D(cx + rotatedX, cy + rotatedY);
+        }
+        return world;
+    }
+
+    /**
      * Erzeugt die Normalvektoren (Trennachsen) aller Kanten der beiden Möbelstücke.
      *
      * Diese Achsen werden für das Separating Axis Theorem genutzt, um die
@@ -281,7 +376,7 @@ public class Utils {
      * @return Array der Normalvektoren aller Kanten von a und b
      */
     private static Point2D[] getAxes(Point2D[] a, Point2D[] b) {
-        Point2D[] axes = new Point2D[4];
+        Point2D[] axes = new Point2D[8];
         int idx = 0;
         for (int i = 0; i < 4; i++) {
             Point2D p1 = (i < 3) ? a[i + 1] : a[0];
@@ -408,5 +503,42 @@ public class Utils {
         } else {
             return isInsideGrundrissWithRotation(r, g);
         }
+    }
+
+    /**
+     * Hilfsfunktion zum anzeigen von Warnungen
+     *
+     * @param text darzustellender Text
+     */
+    public static void showWarning(String text) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Ungültige Platzierung");
+        alert.setHeaderText(null);
+        alert.setContentText(text);
+        alert.showAndWait();
+    }
+
+    /**
+     * Zeigt ein temporäres Infofeld mit einem Text an der gegebenen Position auf
+     * dem Parent-Pane an.
+     * 
+     * Das Infofeld wird nach 2 Sekunden automatisch wieder entfernt.
+     *
+     * @param parent das {@link Pane}, auf dem das Infofeld angezeigt werden soll
+     * @param text   der anzuzeigende Text
+     * @param x      X-Koordinate des Infofelds
+     * @param y      Y-Koordinate des Infofelds
+     */
+    public static void showInfo(Pane parent, String text, double x, double y) {
+        Label infoLabel = new Label(text);
+        infoLabel.setStyle("-fx-background-color: yellow; -fx-padding: 5; -fx-border-color: black;");
+        infoLabel.setLayoutX(x);
+        infoLabel.setLayoutY(y);
+
+        parent.getChildren().add(infoLabel);
+
+        PauseTransition pauseInfo = new PauseTransition(Duration.seconds(2));
+        pauseInfo.setOnFinished(ev -> parent.getChildren().remove(infoLabel));
+        pauseInfo.play();
     }
 }

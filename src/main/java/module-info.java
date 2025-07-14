@@ -6,6 +6,7 @@ module app {
     requires javafx.graphics;
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.core;
+    requires javafx.base;
 
     // export javafx.application.Application implementation's package
     // to at least javafx.graphics
