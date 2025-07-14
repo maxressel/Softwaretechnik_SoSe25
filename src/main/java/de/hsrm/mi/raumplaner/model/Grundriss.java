@@ -4,6 +4,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import javafx.scene.paint.Paint;
+
 public class Grundriss extends Rectangle {
 
     private static Grundriss instance = null;
@@ -16,7 +18,7 @@ public class Grundriss extends Rectangle {
     }
 
     public Grundriss(String name, int laenge, int breite) {
-        super(name, 0, breite, laenge, Path.of("grundriss.png"));
+        super(name, 0, breite, laenge, Path.of("grundriss.png"), Paint.valueOf("#AAAABB"));
         children = new ArrayList<>();
     }
 

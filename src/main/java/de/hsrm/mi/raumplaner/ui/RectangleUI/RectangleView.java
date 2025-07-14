@@ -13,7 +13,6 @@ import javafx.scene.layout.Background;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
 
 public class RectangleView extends Pane {
 
@@ -22,9 +21,9 @@ public class RectangleView extends Pane {
     private boolean wasDragged = false; // Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
     private BooleanProperty selected = new SimpleBooleanProperty(false);;
 
-    public RectangleView(Rectangle rectangle, Paint paint) {
+    public RectangleView(Rectangle rectangle) {
         this.rectangle = rectangle;
-        setBackground(Background.fill(paint));
+        setBackground(Background.fill(rectangle.getPaint()));
         setPrefWidth(rectangle.getBreite());
         setPrefHeight(rectangle.getLaenge());
         styleProperty().set("box-");

@@ -7,7 +7,6 @@ import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Paint;
 
 /**
  * Übergeordnete View, welche alle Möbel sowie den Grundriss beinhaltet
@@ -28,7 +27,7 @@ public class GrundrissView extends Pane {
     }
 
     private void initGrundriss(Grundriss grundriss) {
-        grundrissView = new RectangleView(grundriss, Paint.valueOf("#AAAABB"));
+        grundrissView = new RectangleView(grundriss);
         grundrissView.setDraggable(false); // Grundriss nicht draggable
         addRectangleView(grundrissView);
     }
@@ -45,7 +44,7 @@ public class GrundrissView extends Pane {
         rectangles.clear();
         initGrundriss(grundriss);
         grundriss.getChildren().forEach(e -> {
-            rectangles.add(new RectangleView(e, Paint.valueOf("#73be40ff")));
+            rectangles.add(new RectangleView(e));
         });
         refresh();
     }
