@@ -52,7 +52,7 @@ public class RaumplanerViewController {
             @Override
             public void onWinkelChangeRequested(Moebelstueck moebelstueck, double newWinkel) {
                 double deltaWinkel = newWinkel - moebelstueck.getWinkel();
-                moebelstueck.rotate(deltaWinkel);
+                rotate(moebelstueck, deltaWinkel);
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
             }
         });
@@ -108,6 +108,13 @@ public class RaumplanerViewController {
         // aktualisieren
         if (grundrissController != null) {
             grundrissController.updateRectangleViewForMoebelstueck(moebelstueck);
+        }
+    }
+
+    public void rotate(Moebelstueck moebelstueck, double delta) {
+        moebelstueck.setWinkel((moebelstueck.getWinkel() + delta) % 360);
+        if (moebelstueck.getWinkel() < 0) {
+            moebelstueck.setWinkel(moebelstueck.getWinkel() + 360);
         }
     }
 

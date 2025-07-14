@@ -94,11 +94,8 @@ public abstract class Rectangle {
         return winkel;
     }
 
-    public void rotate(double delta) {
-        this.winkel = (this.winkel + delta) % 360;
-        if (this.winkel < 0) {
-            this.winkel += 360;
-        }
+    public void setWinkel(double winkel) {
+        this.winkel = winkel;
     }
 
     public Paint getPaint() {
