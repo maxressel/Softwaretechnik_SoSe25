@@ -1,28 +1,29 @@
 package de.hsrm.mi.raumplaner.commands;
 
-import de.hsrm.mi.raumplaner.model.Grundriss;
-import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
+import de.hsrm.mi.raumplaner.ui.RaumplanerUI.RaumplanerViewController;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 
-public class CreateCommand implements Command{
+public class CreateCommand implements Command {
 
     private final RectangleView rectangleView;
-    private final GrundrissView grundrissView;
+    private final RaumplanerViewController rvc;
 
-    public CreateCommand(RectangleView rectangleView, GrundrissView grundrissView) {
+    public CreateCommand(RectangleView rectangleView, RaumplanerViewController rvc) {
         this.rectangleView = rectangleView;
-        this.grundrissView = grundrissView;
+        this.rvc = rvc;
     }
+
     @Override
     public void execute() {
-        grundrissView.getRectangles().add(rectangleView);
-        grundrissView.refresh();
+        rvc.addMoebelstueck(rectangleView.getRectangle(), rectangleView.getRectangle().getPaint());
+        // grundrissView.refresh();
     }
 
     @Override
     public void undo() {
-       grundrissView.getRectangles().remove(rectangleView);
-       grundrissView.refresh();
+        // TODO
+        // grundrissView.getRectangles().remove(rectangleView);
+        // grundrissView.refresh();
     }
 
 }

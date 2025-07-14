@@ -14,7 +14,6 @@ public class CommandManager {
     }
 
     public void executeCommand(Command cmd) {
-        cmd.execute();
         undoStack.push(cmd);
         redoStack.clear(); // nach neuem Kommando kein Redo mehr möglich
     }

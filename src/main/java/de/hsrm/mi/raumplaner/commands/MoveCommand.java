@@ -1,7 +1,7 @@
 package de.hsrm.mi.raumplaner.commands;
 
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 
 public class MoveCommand implements Command {
@@ -19,8 +19,7 @@ public class MoveCommand implements Command {
 
     @Override
     public void execute() {
-        if (rectangleView.getRectangle() instanceof Moebelstueck) {
-            Moebelstueck m = (Moebelstueck) rectangleView.getRectangle();
+        if (rectangleView.getRectangle() instanceof PositionableRectangle m) {
             m.setPosition(new Position((int) newX, (int) newY));
             rectangleView.updateFromModel();
         }
@@ -28,8 +27,7 @@ public class MoveCommand implements Command {
 
     @Override
     public void undo() {
-        if (rectangleView.getRectangle() instanceof Moebelstueck) {
-            Moebelstueck m = (Moebelstueck) rectangleView.getRectangle();
+        if (rectangleView.getRectangle() instanceof PositionableRectangle m) {
             m.setPosition(new Position((int) oldX, (int) oldY));
             rectangleView.updateFromModel();
         }

@@ -27,4 +27,9 @@ public class Fenster extends Rectangle implements PositionableRectangle {
     public void setPosition(Position position) {
         this.position = position;
     }
+
+    @Override
+    public Rectangle copy() {
+        return new Fenster(name, stackability, breite, laenge, icon, position, paint);
+    }
 }

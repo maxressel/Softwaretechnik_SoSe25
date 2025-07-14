@@ -74,6 +74,32 @@ public class GrundrissController {
         }
     }
 
+    /**
+     * Entfernt ein Möbelstück aus der View
+     */
+    public void removeMoebelstueck(Rectangle moebelstueck) {
+        // RectangleView finden
+        RectangleView rectangleView = moebelViews.stream()
+                .filter(view -> view.getRectangle().equals(moebelstueck))
+                .findFirst()
+                .orElse(null);
+
+        if (rectangleView != null) {
+            // Prüfen ob das zu löschende Element gerade ausgewählt ist
+            if (selectedRectangle == rectangleView) {
+                selectedRectangle = null; // Auswahl zurücksetzen
+            }
+
+            // Aus der View entfernen
+            grundrissView.getRectangles().remove(rectangleView);
+
+            // Aus der internen Liste entfernen
+            moebelViews.remove(rectangleView);
+
+            grundrissView.refresh();
+        }
+    }
+
     public GrundrissView getGrundrissView() {
         return grundrissView;
     }
