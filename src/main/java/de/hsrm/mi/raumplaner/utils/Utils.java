@@ -3,12 +3,14 @@ package de.hsrm.mi.raumplaner.utils;
 import java.util.List;
 import java.util.function.Supplier;
 
+import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Alert;
 import javafx.scene.layout.Pane;
+import javafx.geometry.Point2D;
 
 public class Utils {
     private Utils() {
@@ -150,4 +152,89 @@ public class Utils {
         Rectangle2D rb = new Rectangle2D(b.getPosition().getX(), b.getPosition().getY(), b.getBreite(), b.getLaenge());
         return ra.intersects(rb);
     }
+
+    /**
+     * Prüft, ob das Möbelstück (ohne Rotation) vollständig innerhalb des
+     * Grundrisses liegt.
+     * Hierbei wird nur die aktuelle Position und die skalierten Breite/Länge
+     * betrachtet.
+     *
+     * @param m         Möbelstück
+     * @param grundriss Grundriss
+     * @return {@code true}, wenn das Möbelstück vollständig innerhalb liegt
+     */
+    public static boolean isInsideGrundrissSimple(Moebelstueck m, Grundriss grundriss) {
+        double posX = m.getPosition().getX();
+        double posY = m.getPosition().getY();
+        double breite = m.getBreite();
+        double laenge = m.getLaenge();
+
+        double grundrissBreite = grundriss.getBreite();
+        double grundrissHöhe = grundriss.getLaenge();
+
+        return posX >= 0 &&
+                posY >= 0 &&
+                (posX + breite) <= grundrissBreite &&
+                (posY + laenge) <= grundrissHöhe;
+    }
+
+    /**
+     * Prüft, ob das Möbelstück (inkl. Rotation) vollständig innerhalb des
+     * Grundrisses liegt.
+     * Berechnet die Ecken des Möbelstücks und prüft diese einzeln.
+     *
+     * @param m         Möbelstück
+     * @param grundriss Grundriss
+     * @return {@code true}, wenn das Möbelstück vollständig innerhalb liegt
+     */
+    public static boolean isInsideGrundrissWithRotation(Moebelstueck m, Grundriss grundriss) {
+        double posX = m.getPosition().getX();
+        double posY = m.getPosition().getY();
+        double breite = m.getBreite();
+        double laenge = m.getLaenge();
+        double winkelGrad = m.getWinkel();
+
+        double grundrissBreite = grundriss.getBreite();
+        double grundrissHöhe = grundriss.getLaenge();
+
+        double centerX = posX + breite / 2.0;
+        double centerY = posY + laenge / 2.0;
+
+        double theta = Math.toRadians(winkelGrad);
+
+        Point2D[] corners = {
+                new Point2D(-breite / 2.0, -laenge / 2.0),
+                new Point2D(breite / 2.0, -laenge / 2.0),
+                new Point2D(breite / 2.0, laenge / 2.0),
+                new Point2D(-breite / 2.0, laenge / 2.0)
+        };
+
+        for (Point2D corner : corners) {
+            double rotatedX = corner.getX() * Math.cos(theta) - corner.getY() * Math.sin(theta);
+            double rotatedY = corner.getX() * Math.sin(theta) + corner.getY() * Math.cos(theta);
+
+            double worldX = centerX + rotatedX;
+            double worldY = centerY + rotatedY;
+
+            if (worldX < 0 || worldX > grundrissBreite || worldY < 0 || worldY > grundrissHöhe) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+      /**
+     * Prüft, ob das Möbelstück innerhalb des Grundriss liegt
+     * -> Fassade Methode
+     *
+     * @param m         Möbelstück
+     * @param grundriss Grundriss
+     * @return {@code true}, wenn das Möbelstück vollständig innerhalb liegt
+     */
+    public static boolean isInsideGrundriss(Moebelstueck m, Grundriss g) {
+    return m.getWinkel() == 0.0
+        ? isInsideGrundrissSimple(m, g)
+        : isInsideGrundrissWithRotation(m, g);
+}
 }
