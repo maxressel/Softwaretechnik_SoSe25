@@ -161,7 +161,7 @@ public class Utils {
             Rectangle m = rectangleView.getRectangle();
             if (!Utils.canPlace(m, alle) || !Utils.isInsideGrundriss(m, grundriss)) {
                 String msg = Utils.canPlace(m, alle) ? "Unzulässige Position!"
-                            : "Illegales Stapeln wurde verhindert!";
+                        : "Illegales Stapeln wurde verhindert!";
                 // zurücksetzen
                 rectangleView.setLayoutX(oldPosition[0]);
                 rectangleView.setLayoutY(oldPosition[1]);
@@ -459,6 +459,7 @@ public class Utils {
         double breite = r.getBreite();
         double laenge = r.getLaenge();
         double winkelGrad = r.getWinkel();
+        final double EPSILON = 0.5;
 
         double grundrissBreite = grundriss.getBreite();
         double grundrissHöhe = grundriss.getLaenge();
@@ -482,7 +483,8 @@ public class Utils {
             double worldX = centerX + rotatedX;
             double worldY = centerY + rotatedY;
 
-            if (worldX < 0 || worldX > grundrissBreite || worldY < 0 || worldY > grundrissHöhe) {
+            if (worldX < -EPSILON || worldX > grundrissBreite + EPSILON ||
+                    worldY < -EPSILON || worldY > grundrissHöhe + EPSILON) {
                 return false;
             }
         }
