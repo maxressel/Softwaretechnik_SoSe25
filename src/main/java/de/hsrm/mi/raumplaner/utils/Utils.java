@@ -308,7 +308,7 @@ public class Utils {
      * @return {@code true}, wenn {@code top} auf {@code bottom} gestapelt werden
      *         darf
      */
-    private static boolean canBeStackedOn(Rectangle top, Rectangle bottom) {
+    public static boolean canBeStackedOn(Rectangle top, Rectangle bottom) {
         System.out.println(top instanceof Wand);
 
         System.out.println(bottom instanceof Wand);

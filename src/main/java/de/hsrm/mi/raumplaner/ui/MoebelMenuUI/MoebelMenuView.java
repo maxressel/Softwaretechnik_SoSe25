@@ -18,79 +18,87 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Paint;
 
 public class MoebelMenuView extends VBox {
-    private static final int TESTSTACKABILITY = 100;
-    private final static Position DEFAULTPOSITION = new Position(0, 0);
+        private static final int TESTSTACKABILITY = 100;
+        private final static Position DEFAULTPOSITION = new Position(0, 0);
 
-    private VBox moebelMenuHeader;
-    private Label moebelMenuLabel;
+        private VBox moebelMenuHeader;
+        private Label moebelMenuLabel;
 
-    private List<SchabloneView> schablonen;
+        private List<SchabloneView> schablonen;
 
-    public MoebelMenuView() {
-        schablonen = new ArrayList<>();
+        public MoebelMenuView() {
+                schablonen = new ArrayList<>();
 
-        moebelMenuHeader = new VBox();
-        moebelMenuLabel = new Label("Möbel Menü");
-        moebelMenuHeader.getChildren().add(moebelMenuLabel);
-        moebelMenuHeader.getStyleClass().add("moebel-menu-header");
-        moebelMenuHeader.setAlignment(Pos.CENTER);
+                moebelMenuHeader = new VBox();
+                moebelMenuLabel = new Label("Möbel Menü");
+                moebelMenuHeader.getChildren().add(moebelMenuLabel);
+                moebelMenuHeader.getStyleClass().add("moebel-menu-header");
+                moebelMenuHeader.setAlignment(Pos.CENTER);
 
-        GridPane moebelMenuGrid = new GridPane();
-        moebelMenuGrid.setHgap(10);
-        moebelMenuGrid.setVgap(10);
+                GridPane moebelMenuGrid = new GridPane();
+                moebelMenuGrid.setHgap(10);
+                moebelMenuGrid.setVgap(10);
 
-        SchabloneView tischSchablone = new SchabloneView(
-                new Moebelstueck("Tisch", TESTSTACKABILITY, 200, 100, null, DEFAULTPOSITION,
-                        Paint.valueOf("#ff5555")),
-                "Tisch");
-        SchabloneView stuhlSchablone = new SchabloneView(
-                new Moebelstueck("Stuhl", TESTSTACKABILITY, 50, 50, null, DEFAULTPOSITION,
-                        Paint.valueOf("#ff5555")),
-                "Stuhl");
-        SchabloneView bettSchablone = new SchabloneView(
-                new Moebelstueck("Bett", TESTSTACKABILITY, 200, 100, null, DEFAULTPOSITION, Paint.valueOf("#ff5555")),
-                "Bett");
-        SchabloneView teppichSchablone = new SchabloneView(
-                new Moebelstueck("Teppich", 0, 500, 200, null, DEFAULTPOSITION, Paint.valueOf("#c07faaff")), "Teppich");
-        SchabloneView horWandSchablone = new SchabloneView(
-                new Wand("Hor. Wand", TESTSTACKABILITY, 20, 200, null, DEFAULTPOSITION,
-                        Paint.valueOf("#666688")),
-                "Hor. Wand");
-        SchabloneView vertWandSchablone = new SchabloneView(
-                new Wand("Vert. Wand", TESTSTACKABILITY, 200, 20, null, DEFAULTPOSITION,
-                        Paint.valueOf("#666688")),
-                "Vert. Wand");
+                SchabloneView tischSchablone = new SchabloneView(
+                                new Moebelstueck("Tisch", 1, 100, 200, null, DEFAULTPOSITION,
+                                                Paint.valueOf("#ff5555")),
+                                "Tisch");
+                SchabloneView stuhlSchablone = new SchabloneView(
+                                new Moebelstueck("Stuhl", 1, 50, 50, null, DEFAULTPOSITION,
+                                                Paint.valueOf("#ff5555")),
+                                "Stuhl");
+                SchabloneView bettSchablone = new SchabloneView(
+                                new Moebelstueck("Bett", 1, 140, 200, null, DEFAULTPOSITION, Paint.valueOf("#ff5555")),
+                                "Bett");
+                SchabloneView teppichSchablone = new SchabloneView(
+                                new Moebelstueck("Teppich", 0, 500, 200, null, DEFAULTPOSITION,
+                                                Paint.valueOf("#c07faaff")),
+                                "Teppich");
+                SchabloneView horWandSchablone = new SchabloneView(
+                                new Wand("Hor. Wand", 1, 10, 200, null, DEFAULTPOSITION,
+                                                Paint.valueOf("#666688")),
+                                "Hor. Wand");
+                SchabloneView vertWandSchablone = new SchabloneView(
+                                new Wand("Vert. Wand", 1, 200, 10, null, DEFAULTPOSITION,
+                                                Paint.valueOf("#666688")),
+                                "Vert. Wand");
+                SchabloneView horTuerSchablone = new SchabloneView(
+                                new Tuer("hor. Tür", 2, 100, 8, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")), "hor. Tür");
+                SchabloneView horFensterSchablone = new SchabloneView(
+                                new Fenster("hor. Fenster", 0, 80, 8, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")),
+                                "hor. Fenster");
+                SchabloneView vertTuerSchablone = new SchabloneView(
+                                new Tuer("hor. Tür", 2, 8, 100, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")), "hor. Tür");
+                SchabloneView vertFensterSchablone = new SchabloneView(
+                                new Fenster("vert. Fenster", 0, 8, 80, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")),
+                                "vert. Fenster");
+                schablonen.addAll(
+                                Arrays.asList(
+                                                tischSchablone,
+                                                stuhlSchablone,
+                                                bettSchablone,
+                                                teppichSchablone,
+                                                horTuerSchablone,
+                                                horFensterSchablone,
+                                                vertTuerSchablone,
+                                                vertFensterSchablone,
+                                                horWandSchablone,
+                                                vertWandSchablone));
 
-        SchabloneView tuerSchablone = new SchabloneView(
-                new Tuer("Tür", 1000, 100, 15, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")), "Tür");
-        SchabloneView fensterSchablone = new SchabloneView(
-                new Fenster("Fenster", 0, 90, 15, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")),
-                "Fenster");
-        schablonen.addAll(
-                Arrays.asList(
-                        tischSchablone,
-                        stuhlSchablone,
-                        bettSchablone,
-                        teppichSchablone,
-                        tuerSchablone,
-                        fensterSchablone,
-                        horWandSchablone,
-                        vertWandSchablone));
+                VBox.setVgrow(moebelMenuGrid, Priority.ALWAYS);
 
-        VBox.setVgrow(moebelMenuGrid, Priority.ALWAYS);
+                schablonen.forEach(s -> {
+                        int index = schablonen.indexOf(s);
+                        moebelMenuGrid.add(s, index % 2, (index / 2));
+                });
 
-        schablonen.forEach(s -> {
-            int index = schablonen.indexOf(s);
-            moebelMenuGrid.add(s, index % 2, (index / 2));
-        });
+                this.getChildren().addAll(moebelMenuHeader, moebelMenuGrid);
+                this.getStyleClass().add("moebel-menu-view");
+                this.setSpacing(20);
+        }
 
-        this.getChildren().addAll(moebelMenuHeader, moebelMenuGrid);
-        this.getStyleClass().add("moebel-menu-view");
-        this.setSpacing(20);
-    }
-
-    public List<SchabloneView> getSchablonen() {
-        return schablonen;
-    }
+        public List<SchabloneView> getSchablonen() {
+                return schablonen;
+        }
 
 }
