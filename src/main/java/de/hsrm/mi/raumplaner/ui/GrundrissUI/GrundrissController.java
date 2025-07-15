@@ -21,7 +21,7 @@ public class GrundrissController {
             // Deselektiere das aktuell ausgewählte Rechteck
             if (selectedRectangle != null) {
                 selectedRectangle.setHighlight(false);
-                selectedRectangle.getSelectedProperty().set(false);
+                selectedRectangle.selectedProperty().set(false);
                 selectedRectangle = null; // Kein Rechteck mehr ausgewählt
             }
         });
@@ -59,17 +59,17 @@ public class GrundrissController {
         if (rectangleView == selectedRectangle) {
             // Deselektion: Hervorhebung entfernen
             selectedRectangle.setHighlight(false);
-            rectangleView.getSelectedProperty().set(false);
+            rectangleView.selectedProperty().set(false);
             selectedRectangle = null; // Kein Rechteck mehr ausgewählt
         } else {
             // Neue Auswahl: Vorheriges Rechteck deselektieren
             if (selectedRectangle != null) {
                 selectedRectangle.setHighlight(false);
-                selectedRectangle.getSelectedProperty().set(false);
+                selectedRectangle.selectedProperty().set(false);
             }
             // Aktuelles Rechteck hervorheben
             selectedRectangle = rectangleView;
-            rectangleView.getSelectedProperty().set(true);
+            rectangleView.selectedProperty().set(true);
             selectedRectangle.setHighlight(true);
         }
     }

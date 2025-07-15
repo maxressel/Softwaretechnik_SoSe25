@@ -19,7 +19,7 @@ public class RectangleView extends Pane {
     private Rectangle rectangle;
     private boolean draggable = true;
     private boolean wasDragged = false; // Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
-    private BooleanProperty selected = new SimpleBooleanProperty(false);;
+    private BooleanProperty selected = new SimpleBooleanProperty(false);
 
     public RectangleView(Rectangle rectangle) {
         this.rectangle = rectangle;
@@ -108,7 +108,7 @@ public class RectangleView extends Pane {
         return selected.getValue();
     }
 
-    public BooleanProperty getSelectedProperty() {
+    public BooleanProperty selectedProperty() {
         return selected;
     }
 }

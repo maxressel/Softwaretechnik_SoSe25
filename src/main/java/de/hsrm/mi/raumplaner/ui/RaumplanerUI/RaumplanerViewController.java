@@ -190,7 +190,8 @@ public class RaumplanerViewController {
     public void addMoebelstueck(Rectangle moebelstueck, Paint paint) {
         grundriss.getChildren().add(moebelstueck);
         RectangleView rectangleView = new RectangleView(moebelstueck);
-        rectangleView.getSelectedProperty().addListener((obs, oldVal, newVal) -> {
+        rectangleView.selectedProperty().addListener((obs, oldVal, newVal) -> {
+            System.out.println("SELECT NEW OBJECT");
             menuBarController.changeSelectedView(newVal, moebelstueck);
         });
         grundrissController.addRectangle(rectangleView);

@@ -101,6 +101,7 @@ public class MenuBarController {
         menubarView.getObjLaengeField().setText(String.valueOf(moebelstueck.getLaenge()));
         menubarView.getObjBreiteField().setText(String.valueOf(moebelstueck.getBreite()));
         menubarView.getObjWinkelField().setText(String.valueOf(moebelstueck.getWinkel()));
+        menubarView.getObjektNameLabel().setText(moebelstueck.getName() + ":");
     }
 
     /**
