@@ -5,11 +5,17 @@ import java.util.function.Supplier;
 
 import de.hsrm.mi.raumplaner.commands.CommandManager;
 import de.hsrm.mi.raumplaner.commands.MoveCommand;
+import de.hsrm.mi.raumplaner.exceptions.ExceptionKeywords;
+import de.hsrm.mi.raumplaner.exceptions.MoveException;
+import de.hsrm.mi.raumplaner.exceptions.ResizeException;
+import de.hsrm.mi.raumplaner.exceptions.RotationException;
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
+import de.hsrm.mi.raumplaner.model.Tuer;
+import de.hsrm.mi.raumplaner.model.Wand;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import javafx.animation.PauseTransition;
@@ -172,7 +178,14 @@ public class Utils {
                 PauseTransition pause = new PauseTransition(Duration.seconds(1));
                 pause.setOnFinished(ev -> rectangleView.setStyle(""));
                 pause.play();
-                showInfo(parent, msg, 10, 10);
+                // showInfo(parent, msg, 10, 10);
+                try {
+                    throwException(ExceptionKeywords.MOVE, msg);
+                } catch (MoveException | ResizeException | RotationException e1) {
+                    e1.printStackTrace();
+                    System.err.println("Fehler: " + e1.getMessage());
+                }
+
             } else {
                 ((PositionableRectangle) m)
                         .setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
@@ -195,6 +208,13 @@ public class Utils {
      *         darf
      */
     public static boolean canBeStackedOn(Rectangle top, Rectangle bottom) {
+        System.out.println(top instanceof Wand);
+
+        System.out.println(bottom instanceof Wand);
+
+        if ((top instanceof Wand) && (bottom instanceof Wand)) {
+            return true;
+        }
         return top.getStackability() > bottom.getStackability();
     };
 
@@ -459,7 +479,7 @@ public class Utils {
         double breite = r.getBreite();
         double laenge = r.getLaenge();
         double winkelGrad = r.getWinkel();
-        final double EPSILON = 0.5;
+        final double EPSILON = 1.0;
 
         double grundrissBreite = grundriss.getBreite();
         double grundrissHöhe = grundriss.getLaenge();
@@ -546,5 +566,22 @@ public class Utils {
         PauseTransition pauseInfo = new PauseTransition(Duration.seconds(2));
         pauseInfo.setOnFinished(ev -> parent.getChildren().remove(infoLabel));
         pauseInfo.play();
+    }
+
+    /**
+     * Wirft eine spezialisierte Exception passend zum {@link ExceptionKeywords}.
+     *
+     * @param keyword Typ der Exception
+     * @param message Fehlermeldung
+     * @throws RuntimeException die passende Exception
+     */
+    public static void throwException(ExceptionKeywords keyword, String message)
+            throws MoveException, ResizeException, RotationException {
+        switch (keyword) {
+            case MOVE -> throw new MoveException(message);
+            case RESIZE -> throw new ResizeException(message);
+            case ROTATE -> throw new RotationException(message);
+            default -> throw new RuntimeException("Unbekannter Exception-Typ: " + keyword);
+        }
     }
 }

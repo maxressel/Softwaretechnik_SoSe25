@@ -4,6 +4,10 @@ import java.util.List;
 
 import de.hsrm.mi.raumplaner.commands.CommandManager;
 import de.hsrm.mi.raumplaner.commands.CreateCommand;
+import de.hsrm.mi.raumplaner.exceptions.ExceptionKeywords;
+import de.hsrm.mi.raumplaner.exceptions.MoveException;
+import de.hsrm.mi.raumplaner.exceptions.ResizeException;
+import de.hsrm.mi.raumplaner.exceptions.RotationException;
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
@@ -42,7 +46,7 @@ public class RaumplanerViewController {
         // MenuBarListener direkt hier setzen
         menuBarController.setMenuBarListener(new MenuBarListener() {
             @Override
-            public void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge) {
+            public void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge) throws MoveException, ResizeException, RotationException {
                 int oldLaenge = moebelstueck.getLaenge();
                 List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
                         .filter(r -> r instanceof PositionableRectangle)
@@ -52,13 +56,14 @@ public class RaumplanerViewController {
                     String msg = Utils.canPlace(moebelstueck, moebelstuecke) ? "Länge muss in Grundriss passen"
                             : "Illegales Stapeln durch Veränderung der Länge wurde verhindert!";
                     moebelstueck.setLaenge(oldLaenge);
-                    Utils.showInfo(grundrissView, msg, 10, 10);
+                    // Utils.showInfo(grundrissView, msg, 10, 10);
+                    Utils.throwException(ExceptionKeywords.RESIZE, msg);
                 }
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
             }
 
             @Override
-            public void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite) {
+            public void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite) throws MoveException, ResizeException, RotationException {
                 int oldBreite = moebelstueck.getBreite();
                 List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
                         .filter(r -> r instanceof PositionableRectangle)
@@ -69,13 +74,14 @@ public class RaumplanerViewController {
                     String msg = Utils.canPlace(moebelstueck, moebelstuecke) ? "Breite muss in Grundriss passen"
                             : "Illegales Stapeln durch Veränderung der Breite wurde verhindert!";
                     moebelstueck.setBreite(oldBreite);
-                    Utils.showInfo(grundrissView, msg, 10, 10);
+                    // Utils.showInfo(grundrissView, msg, 10, 10);
+                    Utils.throwException(ExceptionKeywords.RESIZE, msg);
                 }
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
             }
 
             @Override
-            public void onWinkelChangeRequested(Rectangle moebelstueck, double newWinkel) {
+            public void onWinkelChangeRequested(Rectangle moebelstueck, double newWinkel) throws MoveException, ResizeException, RotationException {
                 double deltaWinkel = newWinkel - moebelstueck.getWinkel();
                 rotate(moebelstueck, deltaWinkel);
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
@@ -154,7 +160,7 @@ public class RaumplanerViewController {
         }
     }
 
-    public void rotate(Rectangle moebelstueck, double delta) {
+    public void rotate(Rectangle moebelstueck, double delta) throws MoveException, ResizeException, RotationException{
         double temp = moebelstueck.getWinkel();
         moebelstueck.setWinkel((moebelstueck.getWinkel() + delta) % 360);
         if (moebelstueck.getWinkel() < 0) {
@@ -167,7 +173,8 @@ public class RaumplanerViewController {
             String msg = Utils.canPlace(moebelstueck, moebelstuecke) ? "Möbelstück muss sich auch nach der Rotiation noch innerhalb des Grundriss befinden"
                             : "Illegales Stapeln durch Veränderung der Rotation wurde verhindert!";
             moebelstueck.setWinkel(temp);
-            Utils.showWarning(msg);
+            // Utils.showWarning(msg);
+            Utils.throwException(ExceptionKeywords.ROTATE, msg);
         }
         System.out.println("Winkel von m: " + moebelstueck.getWinkel());
     }
