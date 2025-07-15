@@ -3,6 +3,9 @@ package de.hsrm.mi.raumplaner.ui.MenuBarUI;
 import java.nio.file.Path;
 
 import de.hsrm.mi.raumplaner.commands.CommandManager;
+import de.hsrm.mi.raumplaner.exceptions.MoveException;
+import de.hsrm.mi.raumplaner.exceptions.ResizeException;
+import de.hsrm.mi.raumplaner.exceptions.RotationException;
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.RaumplanerUI.RaumplanerViewController;
@@ -143,8 +146,11 @@ public class MenuBarController {
 
     /**
      * Wird aufgerufen, wenn sich die Länge ändert
+     * @throws RotationException 
+     * @throws ResizeException 
+     * @throws MoveException 
      */
-    private void onLaengeChanged(String newValue) {
+    private void onLaengeChanged(String newValue) throws MoveException, ResizeException, RotationException {
         try {
             // Leere oder null Werte ignorieren - TextField auf alten Wert zurücksetzen
             if (newValue == null || newValue.trim().isEmpty()) {
@@ -167,8 +173,11 @@ public class MenuBarController {
 
     /**
      * Wird aufgerufen, wenn sich die Breite ändert
+     * @throws RotationException 
+     * @throws ResizeException 
+     * @throws MoveException 
      */
-    private void onBreiteChanged(String newValue) {
+    private void onBreiteChanged(String newValue) throws MoveException, ResizeException, RotationException {
         try {
             // Leere oder null Werte ignorieren - TextField auf alten Wert zurücksetzen
             if (newValue == null || newValue.trim().isEmpty()) {
@@ -191,8 +200,11 @@ public class MenuBarController {
 
     /**
      * Wird aufgerufen, wenn sich der Winkel ändert
+     * @throws RotationException 
+     * @throws ResizeException 
+     * @throws MoveException 
      */
-    private void onWinkelChanged(String newValue) {
+    private void onWinkelChanged(String newValue) throws MoveException, ResizeException, RotationException {
         try {
             // Leere oder null Werte ignorieren - alten Wert beibehalten
             if (newValue == null || newValue.trim().isEmpty()) {
