@@ -179,6 +179,7 @@ public class Utils {
                 parent.getChildren().add(originalIndex[0], rectangleView);
                 System.err.println(msg);
                 System.out.println("Ungültige Platzierung!");
+                Utils.showInfo(parent, msg, 17, 17);
             } else {
                 ((PositionableRectangle) m)
                         .setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));

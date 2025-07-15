@@ -40,7 +40,7 @@ public class MoebelMenuView extends VBox {
                 moebelMenuGrid.setVgap(10);
 
                 SchabloneView tischSchablone = new SchabloneView(
-                                new Moebelstueck("Tisch", 1, 100, 200, null, DEFAULTPOSITION,
+                                new Moebelstueck("Tisch", 1, 200, 100, null, DEFAULTPOSITION,
                                                 Paint.valueOf("#ff5555")),
                                 "Tisch");
                 SchabloneView stuhlSchablone = new SchabloneView(
@@ -55,11 +55,11 @@ public class MoebelMenuView extends VBox {
                                                 Paint.valueOf("#c07faaff")),
                                 "Teppich");
                 SchabloneView horWandSchablone = new SchabloneView(
-                                new Wand("Hor. Wand", 1, 15, 200, null, DEFAULTPOSITION,
+                                new Wand("Hor. Wand", 1, 200, 15, null, DEFAULTPOSITION,
                                                 Paint.valueOf("#666688")),
                                 "Hor. Wand");
                 SchabloneView vertWandSchablone = new SchabloneView(
-                                new Wand("Vert. Wand", 1, 200, 15, null, DEFAULTPOSITION,
+                                new Wand("Vert. Wand", 1, 15, 200, null, DEFAULTPOSITION,
                                                 Paint.valueOf("#666688")),
                                 "Vert. Wand");
                 SchabloneView horTuerSchablone = new SchabloneView(
