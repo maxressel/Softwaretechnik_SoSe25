@@ -37,8 +37,7 @@ public class MenuBarListenerImpl implements MenuBarListener {
     }
 
     @Override
-    public void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge)
-            throws MoveException, ResizeException, RotationException {
+    public void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge) throws ResizeException {
         Grundriss grundriss = raumplanerViewController.getGrundriss();
         int oldLaenge = moebelstueck.getLaenge();
         List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
@@ -49,14 +48,13 @@ public class MenuBarListenerImpl implements MenuBarListener {
             String msg = !Utils.isInsideGrundriss(moebelstueck, grundriss) ? "Länge muss in Grundriss passen"
                     : "Illegales Stapeln durch Veränderung der Länge wurde verhindert!";
             moebelstueck.setLaenge(oldLaenge);
-            Utils.throwException(ExceptionKeywords.RESIZE, msg);
+            throw new ResizeException(msg);
         }
         raumplanerViewController.updateViewsForMoebelstueck(moebelstueck);
     }
 
     @Override
-    public void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite)
-            throws MoveException, ResizeException, RotationException {
+    public void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite) throws ResizeException {
         Grundriss grundriss = raumplanerViewController.getGrundriss();
         int oldBreite = moebelstueck.getBreite();
         List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
@@ -64,10 +62,11 @@ public class MenuBarListenerImpl implements MenuBarListener {
                 .toList();
         moebelstueck.setBreite(newBreite);
         if (!Utils.canPlace(moebelstueck, moebelstuecke, grundriss)) {
+
             String msg = !Utils.isInsideGrundriss(moebelstueck, grundriss) ? "Breite muss in Grundriss passen"
                     : "Illegales Stapeln durch Veränderung der Breite wurde verhindert!";
             moebelstueck.setBreite(oldBreite);
-            Utils.throwException(ExceptionKeywords.RESIZE, msg);
+            throw new ResizeException(msg);
         }
         raumplanerViewController.updateViewsForMoebelstueck(moebelstueck);
     }
