@@ -10,6 +10,7 @@ import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.RaumplanerUI.RaumplanerViewController;
 import de.hsrm.mi.raumplaner.utils.GrundrissImporterExporter;
+import de.hsrm.mi.raumplaner.utils.Utils;
 
 public class MenuBarController {
 
@@ -109,36 +110,60 @@ public class MenuBarController {
         // Listener für Länge - bei Enter oder Focus Lost
         menubarView.getObjLaengeField().setOnAction(e -> {
             if (listenersActive && currentMoebelstueck != null) {
-                onLaengeChanged(menubarView.getObjLaengeField().getText());
+                try {
+                    onLaengeChanged(menubarView.getObjLaengeField().getText());
+                } catch (MoveException | ResizeException | RotationException e1) {
+                    Utils.showWarning(e1.getMessage());
+                }
             }
         });
         menubarView.getObjLaengeField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
             if (!newFocus && listenersActive && currentMoebelstueck != null) {
-                onLaengeChanged(menubarView.getObjLaengeField().getText());
+                try {
+                    onLaengeChanged(menubarView.getObjLaengeField().getText());
+                } catch (MoveException | ResizeException | RotationException e1) {
+                    Utils.showWarning(e1.getMessage());
+                }
             }
         });
 
         // Listener für Breite - bei Enter oder Focus Lost
         menubarView.getObjBreiteField().setOnAction(e -> {
             if (listenersActive && currentMoebelstueck != null) {
-                onBreiteChanged(menubarView.getObjBreiteField().getText());
+                try {
+                    onBreiteChanged(menubarView.getObjBreiteField().getText());
+                } catch (MoveException | ResizeException | RotationException e1) {
+                    Utils.showWarning(e1.getMessage());
+                }
             }
         });
         menubarView.getObjBreiteField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
             if (!newFocus && listenersActive && currentMoebelstueck != null) {
-                onBreiteChanged(menubarView.getObjBreiteField().getText());
+                try {
+                    onBreiteChanged(menubarView.getObjBreiteField().getText());
+                } catch (MoveException | ResizeException | RotationException e1) {
+                    Utils.showWarning(e1.getMessage());
+                }
             }
         });
 
         // Listener für Winkel - bei Enter oder Focus Lost
         menubarView.getObjWinkelField().setOnAction(e -> {
             if (listenersActive && currentMoebelstueck != null) {
-                onWinkelChanged(menubarView.getObjWinkelField().getText());
+                try {
+                    onWinkelChanged(menubarView.getObjWinkelField().getText());
+                } catch (MoveException | ResizeException | RotationException e1) {
+                    Utils.showWarning(e1.getMessage());
+                }
             }
         });
         menubarView.getObjWinkelField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
             if (!newFocus && listenersActive && currentMoebelstueck != null) {
-                onWinkelChanged(menubarView.getObjWinkelField().getText());
+                try {
+                    onWinkelChanged(menubarView.getObjWinkelField().getText());
+                } catch (MoveException | ResizeException | RotationException e1) {
+                    Utils.showWarning(e1.getMessage());
+                }
             }
         });
 
@@ -146,9 +171,10 @@ public class MenuBarController {
 
     /**
      * Wird aufgerufen, wenn sich die Länge ändert
-     * @throws RotationException 
-     * @throws ResizeException 
-     * @throws MoveException 
+     * 
+     * @throws RotationException
+     * @throws ResizeException
+     * @throws MoveException
      */
     private void onLaengeChanged(String newValue) throws MoveException, ResizeException, RotationException {
         try {
@@ -173,9 +199,10 @@ public class MenuBarController {
 
     /**
      * Wird aufgerufen, wenn sich die Breite ändert
-     * @throws RotationException 
-     * @throws ResizeException 
-     * @throws MoveException 
+     * 
+     * @throws RotationException
+     * @throws ResizeException
+     * @throws MoveException
      */
     private void onBreiteChanged(String newValue) throws MoveException, ResizeException, RotationException {
         try {
@@ -200,9 +227,10 @@ public class MenuBarController {
 
     /**
      * Wird aufgerufen, wenn sich der Winkel ändert
-     * @throws RotationException 
-     * @throws ResizeException 
-     * @throws MoveException 
+     * 
+     * @throws RotationException
+     * @throws ResizeException
+     * @throws MoveException
      */
     private void onWinkelChanged(String newValue) throws MoveException, ResizeException, RotationException {
         try {

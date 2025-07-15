@@ -177,8 +177,7 @@ public class RaumplanerViewController {
                     ? "Möbelstück muss sich auch nach der Rotiation noch innerhalb des Grundriss befinden"
                     : "Illegales Stapeln durch Veränderung der Rotation wurde verhindert!";
             moebelstueck.setWinkel(temp);
-            // Utils.showWarning(msg);
-            Utils.throwException(ExceptionKeywords.ROTATE, msg);
+            throw new RotationException(msg);
         }
         System.out.println("Winkel von m: " + moebelstueck.getWinkel());
     }
