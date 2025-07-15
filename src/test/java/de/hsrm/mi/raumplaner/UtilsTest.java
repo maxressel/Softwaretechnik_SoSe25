@@ -62,10 +62,10 @@ public class UtilsTest {
     @Test
     void test() {
         List<Rectangle> alle = (List<Rectangle>) grundriss.getChildren();
-        assertTrue(Utils.canPlace(wand, alle)); // true
-        assertTrue(Utils.canPlace(teppich, alle)); // true
-        assertTrue(Utils.canPlace(tisch, alle)); // true
-        assertTrue(Utils.canPlace(fenster, alle)); // true
-        assertFalse(Utils.canPlace(tuer, alle)); // geht nicht, da nicht auf einer Wand
+        assertTrue(Utils.canPlace(wand, alle, grundriss)); // true
+        assertTrue(Utils.canPlace(teppich, alle, grundriss)); // true
+        assertTrue(Utils.canPlace(tisch, alle, grundriss)); // true
+        assertTrue(Utils.canPlace(fenster, alle, grundriss)); // true
+        assertFalse(Utils.canPlace(tuer, alle, grundriss)); // geht nicht, da nicht auf einer Wand
     }
 }

@@ -223,7 +223,7 @@ public class RaumplanerViewController {
         }
     }
 
-    public void rotate(Rectangle moebelstueck, double delta) throws MoveException, ResizeException, RotationException {
+    public void rotate(Rectangle moebelstueck, double delta) throws RotationException {
         double temp = moebelstueck.getWinkel();
         moebelstueck.setWinkel((moebelstueck.getWinkel() + delta) % 360);
         if (moebelstueck.getWinkel() < 0) {
