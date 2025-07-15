@@ -573,7 +573,7 @@ public class Utils {
      *
      * @param keyword Typ der Exception
      * @param message Fehlermeldung
-     * @throws RuntimeException die passende Exception
+     * @throws Exception die passende Exception
      */
     public static void throwException(ExceptionKeywords keyword, String message)
             throws MoveException, ResizeException, RotationException {
