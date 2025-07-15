@@ -22,8 +22,10 @@ import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import de.hsrm.mi.raumplaner.utils.Utils;
 import javafx.scene.control.Alert;
 import javafx.scene.paint.Paint;
+import javafx.stage.Stage;
 
 public class RaumplanerViewController {
+    private Stage stage;
 
     private RaumplanerView raumplanerView;
     private MenuBarView menuBarView;
@@ -90,7 +92,66 @@ public class RaumplanerViewController {
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
             }
 
+            @Override
+            public void onGrundrissLaengeChangeRequested(Grundriss grundriss, int newLaenge) {
+                // Prüfen ob Grundriss leer ist
+                if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
+                    grundriss.setLaenge(newLaenge);
+                    // TextField mit neuem Wert aktualisieren
+                    menuBarController.updateGrundrissFields();
+                    grundrissController.updateGrundrissSize();
+                    raumplanerView.updateGrundrissLaenge(newLaenge);
+
+                    resizeWindowToGrundriss(grundriss.getBreite(), newLaenge);
+
+                    grundrissView.refresh();
+                } else {
+                    // Fehlermeldung anzeigen
+                    Alert alert = new Alert(Alert.AlertType.WARNING);
+                    alert.setTitle("Änderung nicht möglich");
+                    alert.setHeaderText(null);
+                    alert.setContentText(
+                            "Die Grundriss-Länge kann nur geändert werden, wenn keine Möbelstücke vorhanden sind!");
+                    alert.showAndWait();
+
+                    // TextField auf alten Wert zurücksetzen
+                    menuBarController.updateGrundrissFields();
+                    grundrissController.updateGrundrissSize();
+                }
+            }
+
+            @Override
+            public void onGrundrissBreiteChangeRequested(Grundriss grundriss, int newBreite) {
+                // Prüfen ob Grundriss leer ist
+                if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
+                    grundriss.setBreite(newBreite);
+                    // TextField mit neuem Wert aktualisieren
+                    menuBarController.updateGrundrissFields();
+                    grundrissController.updateGrundrissSize();
+                    raumplanerView.updateGrundrissBreite(newBreite);
+
+                    resizeWindowToGrundriss(newBreite, grundriss.getLaenge());
+
+                    grundrissView.refresh();
+
+                } else {
+                    // Fehlermeldung anzeigen
+                    Alert alert = new Alert(Alert.AlertType.WARNING);
+                    alert.setTitle("Änderung nicht möglich");
+                    alert.setHeaderText(null);
+                    alert.setContentText(
+                            "Die Grundriss-Breite kann nur geändert werden, wenn keine Möbelstücke vorhanden sind!");
+                    alert.showAndWait();
+
+                    // TextField auf alten Wert zurücksetzen
+                    menuBarController.updateGrundrissFields();
+                    grundrissController.updateGrundrissSize();
+                }
+            }
+
         });
+
+        menuBarController.updateGrundrissFields();
 
         menuBarController.getMenubarView().getLoeschenButton().setOnAction(e -> {
             deleteMoebelstueck(menuBarController.getCurrentMoebelstueck());
@@ -110,7 +171,6 @@ public class RaumplanerViewController {
         // random.nextInt(100, 300),
         // null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
         // }
-
     }
 
     public void deleteMoebelstueck(Rectangle moebelstueck) {
@@ -182,6 +242,28 @@ public class RaumplanerViewController {
         System.out.println("Winkel von m: " + moebelstueck.getWinkel());
     }
 
+    private void resizeWindowToGrundriss(int neueBreite, int neueLaenge) {
+        int zusatzBreite = 300;
+        int zusatzHoehe = 120;
+        int maxWindowWidth = 1920;
+        int maxWindowHeight = 1080;
+
+        if (stage != null) {
+            int fensterBreite = neueBreite + zusatzBreite;
+            int fensterHoehe = neueLaenge + zusatzHoehe;
+
+            boolean scrollBreite = fensterBreite > maxWindowWidth;
+            boolean scrollLaenge = fensterHoehe > maxWindowHeight;
+
+            // Fenstergröße begrenzen
+            stage.setWidth(scrollBreite ? maxWindowWidth : fensterBreite);
+            stage.setHeight(scrollLaenge ? maxWindowHeight : fensterHoehe);
+
+            // Scrollbarkeit setzen (wenn Breite oder Länge zu groß)
+            raumplanerView.setGrundrissScrollable(scrollBreite || scrollLaenge);
+        }
+    }
+
     public RaumplanerView getRaumplanerView() {
         return raumplanerView;
     }
@@ -244,6 +326,10 @@ public class RaumplanerViewController {
 
     public void setGrundriss(Grundriss grundriss) {
         this.grundriss = grundriss;
+    }
+
+    public void setStage(Stage stage) {
+        this.stage = stage;
     }
 
 }

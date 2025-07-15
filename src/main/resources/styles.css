@@ -2,6 +2,7 @@
     -fx-border-color: transparent transparent transparent black;
     -fx-border-width: 0 0 0 2px;
     -fx-padding: 10px;
+    -fx-background-color: #f4f4f4;
 }
 
 .menu-bar-view {
@@ -17,7 +18,7 @@
     -fx-margin: 0 0 10px 0;
 }
 
-.menu-bar-left-side{
+.menu-bar-left-side {
     -fx-border-color: transparent black transparent transparent;
     -fx-border-width: 0 1px 0px 0;
     -fx-padding: 0px 10px 0px 0px;
