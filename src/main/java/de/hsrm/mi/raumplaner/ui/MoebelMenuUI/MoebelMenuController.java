@@ -1,13 +1,11 @@
 package de.hsrm.mi.raumplaner.ui.MoebelMenuUI;
 
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
-import de.hsrm.mi.raumplaner.model.Position;
-import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelSchabloneUI.SchabloneView;
+import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.RaumplanerUI.RaumplanerViewController;
 
 public class MoebelMenuController {
     private MoebelMenuView moebelMenuView;
-    private final static Position DEFAULTPOSITION = new Position(0, 0);
+    // private final static Position DEFAULTPOSITION = new Position(0, 0);
     private final RaumplanerViewController rvc;
 
     public MoebelMenuController(RaumplanerViewController rvc) {
@@ -17,8 +15,8 @@ public class MoebelMenuController {
         // Actions für SchabloneButtons in moebelMenuView
         moebelMenuView.getSchablonen().forEach(s -> {
             s.getSchabloneButton().setOnAction(click -> {
-                Moebelstueck newMoebelstueck = handleSchabloneAction(s);
-                rvc.addMoebelstueck(newMoebelstueck, s.getPaint());
+                Rectangle newMoebelstueck = s.getTemplate().copy();
+                rvc.addMoebelstueck(newMoebelstueck, s.getTemplate().getPaint());
             });
         });
     }
@@ -30,10 +28,4 @@ public class MoebelMenuController {
     public void setMoebelMenuView(MoebelMenuView moebelMenuView) {
         this.moebelMenuView = moebelMenuView;
     }
-
-    public Moebelstueck handleSchabloneAction(SchabloneView schabloneView) {
-        return new Moebelstueck(schabloneView.getSchabloneName(), schabloneView.getStackability(),
-                schabloneView.getSchabloneBreite(), schabloneView.getSchabloneLaenge(), null, DEFAULTPOSITION, schabloneView.getPaint());
-    }
-
 }

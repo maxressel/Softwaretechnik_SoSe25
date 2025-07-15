@@ -37,4 +37,9 @@ public class Grundriss extends Rectangle {
         this.children = children;
     }
 
+    @Override
+    public Rectangle copy() {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
 }

@@ -1,21 +1,32 @@
 package de.hsrm.mi.raumplaner.ui.RaumplanerUI;
 
-import java.util.Random;
+import java.util.List;
 
+import de.hsrm.mi.raumplaner.commands.CommandManager;
+import de.hsrm.mi.raumplaner.commands.CreateCommand;
+import de.hsrm.mi.raumplaner.exceptions.ExceptionKeywords;
+import de.hsrm.mi.raumplaner.exceptions.MoveException;
+import de.hsrm.mi.raumplaner.exceptions.ResizeException;
+import de.hsrm.mi.raumplaner.exceptions.RotationException;
 import de.hsrm.mi.raumplaner.model.Grundriss;
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
-import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.model.PositionableRectangle;
+import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissController;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarController;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarListener;
+import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarListenerImpl;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarView;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuController;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuView;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
+import de.hsrm.mi.raumplaner.utils.Utils;
+import javafx.scene.control.Alert;
 import javafx.scene.paint.Paint;
+import javafx.stage.Stage;
 
 public class RaumplanerViewController {
+    private Stage stage;
 
     private RaumplanerView raumplanerView;
     private MenuBarView menuBarView;
@@ -35,26 +46,10 @@ public class RaumplanerViewController {
         moebelMenuController = new MoebelMenuController(this);
         grundrissController = new GrundrissController();
 
-        // MenuBarListener direkt hier setzen
-        menuBarController.setMenuBarListener(new MenuBarListener() {
-            @Override
-            public void onLaengeChangeRequested(Moebelstueck moebelstueck, int newLaenge) {
-                moebelstueck.setLaenge(newLaenge);
-                RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
-            }
+        menuBarController.updateGrundrissFields();
 
-            @Override
-            public void onBreiteChangeRequested(Moebelstueck moebelstueck, int newBreite) {
-                moebelstueck.setBreite(newBreite);
-                RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
-            }
-
-            @Override
-            public void onWinkelChangeRequested(Moebelstueck moebelstueck, double newWinkel) {
-                double deltaWinkel = newWinkel - moebelstueck.getWinkel();
-                moebelstueck.rotate(deltaWinkel);
-                RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
-            }
+        menuBarController.getMenubarView().getLoeschenButton().setOnAction(e -> {
+            deleteMoebelstueck(menuBarController.getCurrentMoebelstueck());
         });
 
         menuBarView = menuBarController.getMenubarView();
@@ -63,14 +58,28 @@ public class RaumplanerViewController {
 
         raumplanerView = new RaumplanerView(menuBarView, moebelMenuView, grundrissView);
 
-        // TESTING TESTING
-        Random random = new Random();
-        for (int i = 0; i < 3; i++) {
-            addMoebelstueck(
-                    new Moebelstueck("Möbel " + (i + 1), i, random.nextInt(100, 300), random.nextInt(100, 300),
-                            null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
-        }
+        menuBarController.setMenuBarListener(
+                new MenuBarListenerImpl(this, menuBarController, grundrissController, raumplanerView, grundrissView));
 
+        // TESTING TESTING
+        // Random random = new Random();
+        // for (int i = 0; i < 3; i++) {
+        // addMoebelstueck(
+        // new Moebelstueck("Möbel " + (i + 1), i, random.nextInt(100, 300),
+        // random.nextInt(100, 300),
+        // null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
+        // }
+    }
+
+    public void deleteMoebelstueck(Rectangle moebelstueck) {
+        // 1. Aus dem Model entfernen
+        grundriss.getChildren().remove(moebelstueck);
+
+        // 2. Aus der GrundrissView entfernen (inklusive UI-Cleanup)
+        grundrissController.removeMoebelstueck(moebelstueck);
+
+        // 3. MenuBar auf Grundriss-Ansicht zurücksetzen
+        menuBarController.changeSelectedView(false, null);
     }
 
     /**
@@ -80,13 +89,15 @@ public class RaumplanerViewController {
      * @param moebelstueck Moebelstück, welches dem Grundstück hinzugefügt werden
      *                     soll
      */
-    public void addMoebelstueck(Moebelstueck moebelstueck, Paint paint) {
+    public void addMoebelstueck(Rectangle moebelstueck, Paint paint) {
         grundriss.getChildren().add(moebelstueck);
         RectangleView rectangleView = new RectangleView(moebelstueck);
-        rectangleView.getSelectedProperty().addListener((obs, oldVal, newVal) -> {
+        rectangleView.selectedProperty().addListener((obs, oldVal, newVal) -> {
+            System.out.println("SELECT NEW OBJECT");
             menuBarController.changeSelectedView(newVal, moebelstueck);
         });
-        grundrissController.addRectangle(rectangleView, moebelstueck);
+        grundrissController.addRectangle(rectangleView);
+        CommandManager.getInstance().executeCommand(new CreateCommand(rectangleView, this));
     }
 
     @Deprecated
@@ -96,18 +107,59 @@ public class RaumplanerViewController {
      * @deprecated use {@link #addMoebelstueck(Moebelstueck, Paint)} instead
      * @param moebelstueck
      */
-    public void addMoebelstueck(Moebelstueck moebelstueck) {
-        addMoebelstueck(moebelstueck, Paint.valueOf("#ff5555"));
+    public void addMoebelstueck(Rectangle moebelstueck) {
+        addMoebelstueck(moebelstueck, moebelstueck.getPaint());
     }
 
     /**
      * Aktualisiert alle Views, die das gegebene Möbelstück anzeigen
      */
-    private void updateViewsForMoebelstueck(Moebelstueck moebelstueck) {
+    public void updateViewsForMoebelstueck(Rectangle moebelstueck) {
         // Alle RectangleViews im GrundrissController durchsuchen und das entsprechende
         // aktualisieren
         if (grundrissController != null) {
             grundrissController.updateRectangleViewForMoebelstueck(moebelstueck);
+        }
+    }
+
+    public void rotate(Rectangle moebelstueck, double delta) throws RotationException {
+        double temp = moebelstueck.getWinkel();
+        moebelstueck.setWinkel((moebelstueck.getWinkel() + delta) % 360);
+        if (moebelstueck.getWinkel() < 0) {
+            moebelstueck.setWinkel(moebelstueck.getWinkel() + 360);
+        }
+        List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
+                .filter(r -> r instanceof PositionableRectangle)
+                .toList();
+        if (!Utils.canPlace(moebelstueck, moebelstuecke, grundriss)) {
+            String msg = !Utils.isInsideGrundriss(moebelstueck, grundriss)
+                    ? "Möbelstück muss sich auch nach der Rotiation noch innerhalb des Grundriss befinden"
+                    : "Illegales Stapeln durch Veränderung der Rotation wurde verhindert!";
+            moebelstueck.setWinkel(temp);
+            throw new RotationException(msg);
+        }
+        System.out.println("Winkel von m: " + moebelstueck.getWinkel());
+    }
+
+    public void resizeWindowToGrundriss(int neueBreite, int neueLaenge) {
+        int zusatzBreite = 300;
+        int zusatzHoehe = 120;
+        int maxWindowWidth = 1920;
+        int maxWindowHeight = 1080;
+
+        if (stage != null) {
+            int fensterBreite = neueBreite + zusatzBreite;
+            int fensterHoehe = neueLaenge + zusatzHoehe;
+
+            boolean scrollBreite = fensterBreite > maxWindowWidth;
+            boolean scrollLaenge = fensterHoehe > maxWindowHeight;
+
+            // Fenstergröße begrenzen
+            stage.setWidth(scrollBreite ? maxWindowWidth : fensterBreite);
+            stage.setHeight(scrollLaenge ? maxWindowHeight : fensterHoehe);
+
+            // Scrollbarkeit setzen (wenn Breite oder Länge zu groß)
+            raumplanerView.setGrundrissScrollable(scrollBreite || scrollLaenge);
         }
     }
 
@@ -173,6 +225,10 @@ public class RaumplanerViewController {
 
     public void setGrundriss(Grundriss grundriss) {
         this.grundriss = grundriss;
+    }
+
+    public void setStage(Stage stage) {
+        this.stage = stage;
     }
 
 }

@@ -3,16 +3,17 @@ package de.hsrm.mi.raumplaner.commands;
 import java.util.Stack;
 
 public class CommandManager {
-    private final Stack<Command> undoStack = new Stack<>();
-    private final Stack<Command> redoStack = new Stack<>();
+    private final Stack<Command> undoStack;
+    private final Stack<Command> redoStack;
 
     private static CommandManager instance = null;
 
     private CommandManager() {
+        undoStack = new Stack<>();
+        redoStack = new Stack<>();
     }
 
     public void executeCommand(Command cmd) {
-        cmd.execute();
         undoStack.push(cmd);
         redoStack.clear(); // nach neuem Kommando kein Redo mehr möglich
     }

@@ -1,7 +1,7 @@
 package de.hsrm.mi.raumplaner.ui.RectangleUI;
 
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.utils.Utils;
 import javafx.beans.property.BooleanProperty;
@@ -19,7 +19,7 @@ public class RectangleView extends Pane {
     private Rectangle rectangle;
     private boolean draggable = true;
     private boolean wasDragged = false; // Erkennen von Dragging, damit Objekte nicht nach dem Draggen markiert werden
-    private BooleanProperty selected = new SimpleBooleanProperty(false);;
+    private BooleanProperty selected = new SimpleBooleanProperty(false);
 
     public RectangleView(Rectangle rectangle) {
         this.rectangle = rectangle;
@@ -34,13 +34,11 @@ public class RectangleView extends Pane {
         StackPane stack = new StackPane(nameLabel);
         stack.setPrefSize(rectangle.getBreite(), rectangle.getLaenge());
         getChildren().add(stack);
-        if (rectangle instanceof Moebelstueck) {
+        if (rectangle instanceof PositionableRectangle positionableRectangle) {
             Utils.makeDraggable(this, () -> this.draggable);
-        }
-
-        // Initial auf Position setzen
-        if (rectangle instanceof Moebelstueck) {
-            Position pos = ((Moebelstueck) rectangle).getPosition();
+            
+            // Initial auf Position setzen
+            Position pos = positionableRectangle.getPosition();
             setLayoutX(pos.getX());
             setLayoutY(pos.getY());
         }
@@ -74,8 +72,8 @@ public class RectangleView extends Pane {
             setRotate(rectangle.getWinkel());
 
             // Position aktualisieren (falls es ein Möbelstück ist)
-            if (rectangle instanceof Moebelstueck) {
-                Position pos = ((Moebelstueck) rectangle).getPosition();
+            if (rectangle instanceof PositionableRectangle) {
+                Position pos = ((PositionableRectangle) rectangle).getPosition();
                 setLayoutX(pos.getX());
                 setLayoutY(pos.getY());
             }
@@ -110,7 +108,7 @@ public class RectangleView extends Pane {
         return selected.getValue();
     }
 
-    public BooleanProperty getSelectedProperty() {
+    public BooleanProperty selectedProperty() {
         return selected;
     }
 }

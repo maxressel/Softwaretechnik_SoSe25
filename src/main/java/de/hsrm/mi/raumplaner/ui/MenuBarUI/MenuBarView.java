@@ -22,10 +22,10 @@ public class MenuBarView extends HBox {
     private HBox grundrissRow;
     private Label grundrissLabel;
     private Label laengeLabel;
-    private Label laengeField;
+    private TextField laengeField;
     private Label cmLabel1;
     private Label breiteLabel;
-    private Label breiteField;
+    private TextField breiteField;
     private Label cmLabel2;
 
     // Objekt
@@ -37,6 +37,7 @@ public class MenuBarView extends HBox {
     private Label winkelLabel;
     private TextField objWinkelField;
     private Label gradLabel;
+    private Button loeschenButton;
 
     private Label objBreiteLabel;
     private TextField objBreiteField;
@@ -70,10 +71,10 @@ public class MenuBarView extends HBox {
         grundrissRow = new HBox(10);
         grundrissLabel = new Label("Grundriss:");
         laengeLabel = new Label("Länge:");
-        laengeField = new Label("PLATZHALTER");
+        laengeField = new TextField();
         cmLabel1 = new Label("cm");
         breiteLabel = new Label("Breite:");
-        breiteField = new Label("PLATZHALTER");
+        breiteField = new TextField();
         cmLabel2 = new Label("cm");
 
         grundrissRow.getChildren().addAll(
@@ -96,6 +97,7 @@ public class MenuBarView extends HBox {
         winkelLabel = new Label("Winkel:");
         objWinkelField = new TextField();
         gradLabel = new Label("°");
+        loeschenButton = new Button("löschen");
 
         objWinkelField.setPrefWidth(80);
         laengeField.setPrefWidth(80);
@@ -109,6 +111,7 @@ public class MenuBarView extends HBox {
         objectGrid.add(winkelLabel, 4, 0);
         objectGrid.add(objWinkelField, 5, 0);
         objectGrid.add(gradLabel, 6, 0);
+        objectGrid.add(loeschenButton, 7, 0);
 
         objLaengeField.setPrefWidth(80);
         objBreiteField.setPrefWidth(80);
@@ -167,6 +170,18 @@ public class MenuBarView extends HBox {
 
     public Label getObjektNameLabel() {
         return objektNameLabel;
+    }
+
+    public Button getLoeschenButton() {
+        return loeschenButton;
+    }
+
+    public TextField getLaengeField() {
+        return laengeField;
+    }
+
+    public TextField getBreiteField() {
+        return breiteField;
     }
 
 }
