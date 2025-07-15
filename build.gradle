@@ -30,8 +30,8 @@ dependencies {
     implementation 'org.python:jython-standalone:2.7.4'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
     
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.5.1'
-    testImplementation "org.testfx:testfx-junit5:4.0.18"
+    // JUnit 5
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
 }
 
 // Abhaengigkeiten herunterladen von... 
@@ -39,4 +39,6 @@ repositories {
     mavenCentral()
 }
 
-
+test {
+    useJUnitPlatform()
+}

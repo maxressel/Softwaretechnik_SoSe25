@@ -75,6 +75,7 @@ public class Utils {
     public static void makeDraggable(RectangleView rectangleView, Supplier<Boolean> isDraggable) {
         final double[] dragDelta = new double[2];
         final double[] oldPosition = new double[2];
+        final int[] originalIndex = { 0 };
 
         rectangleView.setOnMousePressed(e -> {
             if (!isDraggable.get())
@@ -85,7 +86,9 @@ public class Utils {
 
             oldPosition[0] = rectangleView.getLayoutX();
             oldPosition[1] = rectangleView.getLayoutY();
-            rectangleView.toFront();
+            // rectangleView.toFront();
+            Pane parent = (Pane) rectangleView.getParent();
+            originalIndex[0] = parent.getChildren().indexOf(rectangleView);
         });
 
         rectangleView.setOnMouseDragged(e -> {
@@ -167,8 +170,8 @@ public class Utils {
                     .toList();
             Rectangle m = rectangleView.getRectangle();
             if (!Utils.canPlace(m, alle, grundriss)) {
-                String msg = Utils.canPlace(m, alle, grundriss) ? "Unzulässige Position!"
-                        : "Illegales Stapeln wurde verhindert!";
+                String msg = !Utils.isInsideGrundriss(m, grundriss) ? "Unzulässige Position!"
+                        : "Stapeln wurde verhindert!";
                 // zurücksetzen
                 rectangleView.setLayoutX(oldPosition[0]);
                 rectangleView.setLayoutY(oldPosition[1]);
@@ -180,6 +183,8 @@ public class Utils {
                 pause.setOnFinished(ev -> rectangleView.setStyle(""));
                 pause.play();
                 // showInfo(parent, msg, 10, 10);
+                parent.getChildren().remove(rectangleView);
+                parent.getChildren().add(originalIndex[0], rectangleView);
                 try {
                     throwException(ExceptionKeywords.MOVE, msg);
                 } catch (MoveException | ResizeException | RotationException e1) {
