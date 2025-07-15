@@ -46,10 +46,6 @@ public class RaumplanerViewController {
         moebelMenuController = new MoebelMenuController(this);
         grundrissController = new GrundrissController();
 
-        // MenuBarListener direkt hier setzen
-        menuBarController.setMenuBarListener(
-                new MenuBarListenerImpl(this, menuBarController, grundrissController, raumplanerView, grundrissView));
-
         menuBarController.updateGrundrissFields();
 
         menuBarController.getMenubarView().getLoeschenButton().setOnAction(e -> {
@@ -61,6 +57,9 @@ public class RaumplanerViewController {
         grundrissView = grundrissController.getGrundrissView();
 
         raumplanerView = new RaumplanerView(menuBarView, moebelMenuView, grundrissView);
+
+        menuBarController.setMenuBarListener(
+                new MenuBarListenerImpl(this, menuBarController, grundrissController, raumplanerView, grundrissView));
 
         // TESTING TESTING
         // Random random = new Random();

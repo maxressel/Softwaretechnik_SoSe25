@@ -173,7 +173,7 @@ public class MenuBarController {
             try {
                 onGrundrissLaengeChanged(menubarView.getLaengeField().getText());
             } catch (ResizeException e1) {
-                Utils.showWarning(e1.getMessage());
+                Utils.showInfo(rvc.getGrundrissView(), e1.getMessage());
             }
         });
         menubarView.getLaengeField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
@@ -181,7 +181,7 @@ public class MenuBarController {
                 try {
                     onGrundrissLaengeChanged(menubarView.getLaengeField().getText());
                 } catch (ResizeException e1) {
-                    Utils.showWarning(e1.getMessage());
+                    Utils.showInfo(rvc.getGrundrissView(), e1.getMessage());
                 }
             }
         });
@@ -191,7 +191,7 @@ public class MenuBarController {
             try {
                 onGrundrissBreiteChanged(menubarView.getBreiteField().getText());
             } catch (Exception e1) {
-                Utils.showWarning(e1.getMessage());
+                Utils.showInfo(rvc.getGrundrissView(), e1.getMessage());
             }
         });
         menubarView.getBreiteField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
@@ -199,7 +199,7 @@ public class MenuBarController {
                 try {
                     onGrundrissBreiteChanged(menubarView.getBreiteField().getText());
                 } catch (Exception e1) {
-                    Utils.showWarning(e1.getMessage());
+                    Utils.showInfo(rvc.getGrundrissView(), e1.getMessage());
                 }
             }
         });
@@ -312,13 +312,15 @@ public class MenuBarController {
                 if (rvc != null) {
                     menubarView.getLaengeField()
                             .setText(String.valueOf(rvc.getGrundriss().getLaenge()));
+                    Utils.showInfo(rvc.getGrundrissView(), "Ungültiger Wert");
                 }
             }
-        } catch (NumberFormatException e) {
+        } catch (Exception e) {
             // Ungültige Eingaben - TextField zurücksetzen
             if (rvc != null) {
                 menubarView.getLaengeField()
                         .setText(String.valueOf(rvc.getGrundriss().getLaenge()));
+                Utils.showInfo(rvc.getGrundrissView(), "Ungültiger Wert");
             }
         }
     }
@@ -349,11 +351,13 @@ public class MenuBarController {
                             .setText(String.valueOf(rvc.getGrundriss().getBreite()));
                 }
             }
-        } catch (NumberFormatException e) {
+        } catch (Exception e) {
             // Ungültige Eingaben - TextField zurücksetzen
             if (rvc != null) {
                 menubarView.getBreiteField()
                         .setText(String.valueOf(rvc.getGrundriss().getBreite()));
+                Utils.showInfo(rvc.getGrundrissView(), "Ungültiger Wert");
+
             }
         }
     }

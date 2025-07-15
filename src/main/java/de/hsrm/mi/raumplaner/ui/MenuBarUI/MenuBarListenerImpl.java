@@ -72,16 +72,14 @@ public class MenuBarListenerImpl implements MenuBarListener {
     }
 
     @Override
-    public void onWinkelChangeRequested(Rectangle moebelstueck, double newWinkel)
-            throws MoveException, ResizeException, RotationException {
+    public void onWinkelChangeRequested(Rectangle moebelstueck, double newWinkel) throws RotationException {
         double deltaWinkel = newWinkel - moebelstueck.getWinkel();
         raumplanerViewController.rotate(moebelstueck, deltaWinkel);
         raumplanerViewController.updateViewsForMoebelstueck(moebelstueck);
     }
 
     @Override
-    public void onGrundrissLaengeChangeRequested(Grundriss grundriss, int newLaenge)
-            throws ResizeException {
+    public void onGrundrissLaengeChangeRequested(Grundriss grundriss, int newLaenge) throws ResizeException {
         if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
             grundriss.setLaenge(newLaenge);
             menuBarController.updateGrundrissFields();
@@ -89,12 +87,13 @@ public class MenuBarListenerImpl implements MenuBarListener {
             raumplanerView.updateGrundrissLaenge(newLaenge);
             raumplanerViewController.resizeWindowToGrundriss(grundriss.getBreite(), newLaenge);
             grundrissView.refresh();
+        } else {
+            throw new ResizeException("Der Grundriss muss leer sein!");
         }
     }
 
     @Override
-    public void onGrundrissBreiteChangeRequested(Grundriss grundriss, int newBreite)
-            throws ResizeException {
+    public void onGrundrissBreiteChangeRequested(Grundriss grundriss, int newBreite) throws ResizeException {
         if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
             grundriss.setBreite(newBreite);
             menuBarController.updateGrundrissFields();
@@ -102,6 +101,8 @@ public class MenuBarListenerImpl implements MenuBarListener {
             raumplanerView.updateGrundrissBreite(newBreite);
             raumplanerViewController.resizeWindowToGrundriss(newBreite, grundriss.getLaenge());
             grundrissView.refresh();
+        } else {
+            throw new ResizeException("Der Grundriss muss leer sein!");
         }
     }
 }
