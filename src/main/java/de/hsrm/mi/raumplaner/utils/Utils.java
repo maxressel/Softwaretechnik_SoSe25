@@ -213,12 +213,25 @@ public class Utils {
 
     /**
      * Prüft, ob das Möbelstück {@code top} an seiner aktuellen Position
-     * platziert werden darf. Dazu wird überprüft, ob es sich mit anderen
-     * Möbelstücken überlappt und die Stapel-Regeln eingehalten werden.
+     * gültig platziert werden darf.
+     * 
+     * Dazu wird überprüft:
+     * 
+     * -    ob es sich mit anderen Möbelstücken überlappt und dabei die Stapelregeln
+     *      eingehalten werden ({@link #canBeStackedOn(Rectangle, Rectangle)})
+     * -    ob es vollständig innerhalb des {@link Grundriss} liegt
+     * -    falls es eine {@link Tuer} ist: ob es vollständig auf einer {@link Wand}
+     *      liegt
+     * -    falls es ein {@link Fenster} ist: ob seine lange Seite am äußeren Rand
+     *      des {@link Grundriss} anliegt
+     *      
+     * Wird eine dieser Bedingungen verletzt, gilt die Platzierung als ungültig.
      *
-     * @param top  das zu prüfende Möbelstück
-     * @param alle Liste aller Möbelstücke im Grundriss
-     * @return {@code true}, wenn die Platzierung erlaubt ist
+     * @param top       das zu prüfende Möbelstück
+     * @param alle      Liste aller Möbelstücke im Grundriss (einschließlich
+     *                  {@code top})
+     * @param grundriss der Grundriss, in dem platziert wird
+     * @return {@code true}, wenn die Platzierung zulässig ist; {@code false} sonst
      */
     public static boolean canPlace(Rectangle top, List<Rectangle> alle, Grundriss grundriss) {
         for (Rectangle bottom : alle) {
@@ -580,23 +593,20 @@ public class Utils {
         pauseInfo.play();
     }
 
-    public static boolean isFullyInside(Rectangle inner, Rectangle outer) {
-        double ix = ((PositionableRectangle) inner).getPosition().getX();
-        double iy = ((PositionableRectangle) inner).getPosition().getY();
-        double iw = inner.getBreite();
-        double ih = inner.getLaenge();
-
-        double ox = ((PositionableRectangle) outer).getPosition().getX();
-        double oy = ((PositionableRectangle) outer).getPosition().getY();
-        double ow = outer.getBreite();
-        double oh = outer.getLaenge();
-
-        return ix >= ox &&
-                iy >= oy &&
-                (ix + iw) <= (ox + ow) &&
-                (iy + ih) <= (oy + oh);
-    }
-
+    /**
+     * Prüft, ob die längere Seite eines Rechtecks am äußeren Rand des Grundrisses
+     * anliegt.
+     * 
+     * Wenn die längere Seite horizontal ist, darf sie oben oder unten am Rand
+     * anliegen.
+     * Wenn die längere Seite vertikal ist, darf sie links oder rechts am Rand
+     * anliegen.
+     * 
+     *
+     * @param r         das Rechteck
+     * @param grundriss der Grundriss
+     * @return {@code true}, wenn die längere Seite des Rechtecks am Rand anliegt
+     */
     public static boolean isLongSideAtEdge(Rectangle r, Grundriss grundriss) {
         Position pos = ((PositionableRectangle) r).getPosition();
         double x = pos.getX();
@@ -620,4 +630,55 @@ public class Utils {
         }
     }
 
+    /**
+     * Prüft, ob alle Ecken eines Rechtecks vollständig innerhalb eines anderen
+     * Rechtecks liegen.
+     *
+     * @param inner das innere Rechteck (zu prüfendes)
+     * @param outer das äußere Rechteck (Referenz)
+     * @return {@code true}, wenn das innere vollständig im äußeren enthalten ist
+     */
+    public static boolean isFullyInside(Rectangle inner, Rectangle outer) {
+        Point2D[] innerCorners = getCorners(inner);
+        Point2D[] outerCorners = getCorners(outer);
+        final double EPSILON = 1;
+
+        for (Point2D corner : innerCorners) {
+            if (!pointInPolygon(corner, outerCorners, EPSILON)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Prüft, ob ein Punkt innerhalb eines (ggf. konvexen oder konkaven) Polygons
+     * liegt.
+     * Toleriert einen kleinen Fehlerbereich (epsilon) für Punkte nahe am Rand.
+     *
+     * @param point   der zu prüfende Punkt
+     * @param polygon Array der Eckpunkte des Polygons
+     * @param epsilon Toleranz für Rundungsfehler
+     * @return {@code true}, wenn der Punkt im Polygon liegt
+     */
+    private static boolean pointInPolygon(Point2D point, Point2D[] polygon, double epsilon) {
+        boolean inside = false;
+        int n = polygon.length;
+
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            double xi = polygon[i].getX(), yi = polygon[i].getY();
+            double xj = polygon[j].getX(), yj = polygon[j].getY();
+
+            if (point.distance(polygon[i]) < epsilon || point.distance(polygon[j]) < epsilon) {
+                return true;
+            }
+
+            boolean intersect = ((yi > point.getY()) != (yj > point.getY())) &&
+                    (point.getX() < (xj - xi) * (point.getY() - yi) / (yj - yi + epsilon) + xi);
+            if (intersect)
+                inside = !inside;
+        }
+
+        return inside;
+    }
 }
