@@ -11,6 +11,7 @@ public class RaumplanerUI extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
         RaumplanerViewController raumplanerController = new RaumplanerViewController();
+        raumplanerController.setStage(primaryStage);
         Scene raumplanerScene = new Scene(raumplanerController.getRaumplanerView());
         raumplanerScene.getStylesheets().add(getClass().getResource("/styles.css").toExternalForm());
         primaryStage.setScene(raumplanerScene);

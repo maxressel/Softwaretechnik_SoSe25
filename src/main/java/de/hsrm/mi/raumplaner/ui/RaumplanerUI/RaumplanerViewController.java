@@ -19,8 +19,10 @@ import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import de.hsrm.mi.raumplaner.utils.Utils;
 import javafx.scene.control.Alert;
 import javafx.scene.paint.Paint;
+import javafx.stage.Stage;
 
 public class RaumplanerViewController {
+    private Stage stage;
 
     private RaumplanerView raumplanerView;
     private MenuBarView menuBarView;
@@ -63,13 +65,14 @@ public class RaumplanerViewController {
 
             @Override
             public void onGrundrissLaengeChangeRequested(Grundriss grundriss, int newLaenge) {
-                System.out.println("Raumplaner Listener erreicht");
                 // Prüfen ob Grundriss leer ist
                 if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
                     grundriss.setLaenge(newLaenge);
                     // TextField mit neuem Wert aktualisieren
                     menuBarController.updateGrundrissFields();
                     grundrissController.updateGrundrissSize();
+
+                    resizeWindowToGrundriss(grundriss.getBreite(), newLaenge);
                 } else {
                     // Fehlermeldung anzeigen
                     Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -94,6 +97,8 @@ public class RaumplanerViewController {
                     menuBarController.updateGrundrissFields();
                     grundrissController.updateGrundrissSize();
                     raumplanerView.updateGrundrissBreite(newBreite);
+
+                    resizeWindowToGrundriss(newBreite, grundriss.getLaenge());
                 } else {
                     // Fehlermeldung anzeigen
                     Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -202,6 +207,15 @@ public class RaumplanerViewController {
 
     }
 
+    private void resizeWindowToGrundriss(int neueLaenge, int neueBreite) {
+        if (stage != null) {
+            int zusatzBreite = 300;
+            int zusatzHoehe = 120;
+            stage.setWidth(neueLaenge + zusatzBreite);
+            stage.setHeight(neueBreite + zusatzHoehe);
+        }
+    }
+
     public RaumplanerView getRaumplanerView() {
         return raumplanerView;
     }
@@ -264,6 +278,10 @@ public class RaumplanerViewController {
 
     public void setGrundriss(Grundriss grundriss) {
         this.grundriss = grundriss;
+    }
+
+    public void setStage(Stage stage) {
+        this.stage = stage;
     }
 
 }

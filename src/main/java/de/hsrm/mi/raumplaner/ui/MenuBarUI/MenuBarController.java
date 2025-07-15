@@ -267,7 +267,6 @@ public class MenuBarController {
 
             int breite = Integer.parseInt(newValue);
             if (breite > 0 && menuBarListener != null && rvc != null) {
-                // ✅ Grundriss-Instanz mitgeben
                 menuBarListener.onGrundrissBreiteChangeRequested(rvc.getGrundriss(), breite);
             } else {
                 // Ungültiger Wert - TextField zurücksetzen
