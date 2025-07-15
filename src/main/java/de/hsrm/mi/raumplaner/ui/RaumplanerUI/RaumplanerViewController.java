@@ -18,6 +18,7 @@ import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuView;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import de.hsrm.mi.raumplaner.utils.Utils;
 import javafx.scene.control.Alert;
+import javafx.scene.layout.HBox;
 import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
 
@@ -71,6 +72,7 @@ public class RaumplanerViewController {
                     // TextField mit neuem Wert aktualisieren
                     menuBarController.updateGrundrissFields();
                     grundrissController.updateGrundrissSize();
+                    raumplanerView.updateGrundrissLaenge(newLaenge);
 
                     resizeWindowToGrundriss(grundriss.getBreite(), newLaenge);
                 } else {
@@ -129,12 +131,15 @@ public class RaumplanerViewController {
         raumplanerView = new RaumplanerView(menuBarView, moebelMenuView, grundrissView);
 
         // TESTING TESTING
-        Random random = new Random();
-        for (int i = 0; i < 3; i++) {
-            addMoebelstueck(
-                    new Moebelstueck("Möbel " + (i + 1), i, random.nextInt(100, 300), random.nextInt(100, 300),
-                            null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
-        }
+        /*
+         * Random random = new Random();
+         * for (int i = 0; i < 3; i++) {
+         * addMoebelstueck(
+         * new Moebelstueck("Möbel " + (i + 1), i, random.nextInt(100, 300),
+         * random.nextInt(100, 300),
+         * null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
+         * }
+         */
 
     }
 
@@ -207,12 +212,25 @@ public class RaumplanerViewController {
 
     }
 
-    private void resizeWindowToGrundriss(int neueLaenge, int neueBreite) {
+    private void resizeWindowToGrundriss(int neueBreite, int neueLaenge) {
+        int zusatzBreite = 300;
+        int zusatzHoehe = 120;
+        int maxWindowWidth = 1920;
+        int maxWindowHeight = 1080;
+
         if (stage != null) {
-            int zusatzBreite = 300;
-            int zusatzHoehe = 120;
-            stage.setWidth(neueLaenge + zusatzBreite);
-            stage.setHeight(neueBreite + zusatzHoehe);
+            int fensterBreite = neueBreite + zusatzBreite;
+            int fensterHoehe = neueLaenge + zusatzHoehe;
+
+            boolean scrollBreite = fensterBreite > maxWindowWidth;
+            boolean scrollLaenge = fensterHoehe > maxWindowHeight;
+
+            // Fenstergröße begrenzen
+            stage.setWidth(scrollBreite ? maxWindowWidth : fensterBreite);
+            stage.setHeight(scrollLaenge ? maxWindowHeight : fensterHoehe);
+
+            // Scrollbarkeit setzen (wenn Breite oder Länge zu groß)
+            raumplanerView.setGrundrissScrollable(scrollBreite || scrollLaenge);
         }
     }
 
