@@ -601,23 +601,6 @@ public class Utils {
     }
 
     /**
-     * Wirft eine spezialisierte Exception passend zum {@link ExceptionKeywords}.
-     *
-     * @param keyword Typ der Exception
-     * @param message Fehlermeldung
-     * @throws Exception die passende Exception
-     */
-    public static void throwException(ExceptionKeywords keyword, String message)
-            throws MoveException, ResizeException, RotationException {
-        switch (keyword) {
-            case MOVE -> throw new MoveException(message);
-            case RESIZE -> throw new ResizeException(message);
-            case ROTATE -> throw new RotationException(message);
-            default -> throw new RuntimeException(message);
-        }
-    }
-
-    /**
      * Prüft, ob die längere Seite eines Rechtecks am äußeren Rand des Grundrisses
      * anliegt.
      * 
