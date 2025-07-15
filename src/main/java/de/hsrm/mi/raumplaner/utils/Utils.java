@@ -146,6 +146,7 @@ public class Utils {
         rectangleView.setOnMouseReleased(e -> {
             if (!isDraggable.get())
                 return;
+            // rectangleView.setWasDragged(false); // select on move
             System.out.println("Winkel von m: " + rectangleView.getRectangle().getWinkel());
             Pane parent = (Pane) rectangleView.getParent();
             RectangleView grundrissView = parent.getChildren().stream()
@@ -169,16 +170,15 @@ public class Utils {
                 rectangleView.setLayoutX(oldPosition[0]);
                 rectangleView.setLayoutY(oldPosition[1]);
                 ((PositionableRectangle) m).setPosition(new Position((int) oldPosition[0], (int) oldPosition[1]));
-                System.out.println("Ungültige Platzierung!");
-                // Utils.showWarning("illegale Verschiebung!");
                 rectangleView.setStyle("-fx-border-color: red;");
                 PauseTransition pause = new PauseTransition(Duration.seconds(1));
                 pause.setOnFinished(ev -> rectangleView.setStyle(""));
                 pause.play();
-                // showInfo(parent, msg, 10, 10);
+                // Wieder auf alte z position (Ebene)
                 parent.getChildren().remove(rectangleView);
                 parent.getChildren().add(originalIndex[0], rectangleView);
                 System.err.println(msg);
+                System.out.println("Ungültige Platzierung!");
             } else {
                 ((PositionableRectangle) m)
                         .setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
@@ -217,14 +217,14 @@ public class Utils {
      * 
      * Dazu wird überprüft:
      * 
-     * -    ob es sich mit anderen Möbelstücken überlappt und dabei die Stapelregeln
-     *      eingehalten werden ({@link #canBeStackedOn(Rectangle, Rectangle)})
-     * -    ob es vollständig innerhalb des {@link Grundriss} liegt
-     * -    falls es eine {@link Tuer} ist: ob es vollständig auf einer {@link Wand}
-     *      liegt
-     * -    falls es ein {@link Fenster} ist: ob seine lange Seite am äußeren Rand
-     *      des {@link Grundriss} anliegt
-     *      
+     * - ob es sich mit anderen Möbelstücken überlappt und dabei die Stapelregeln
+     * eingehalten werden ({@link #canBeStackedOn(Rectangle, Rectangle)})
+     * - ob es vollständig innerhalb des {@link Grundriss} liegt
+     * - falls es eine {@link Tuer} ist: ob es vollständig auf einer {@link Wand}
+     * liegt
+     * - falls es ein {@link Fenster} ist: ob seine lange Seite am äußeren Rand
+     * des {@link Grundriss} anliegt
+     * 
      * Wird eine dieser Bedingungen verletzt, gilt die Platzierung als ungültig.
      *
      * @param top       das zu prüfende Möbelstück
