@@ -9,6 +9,7 @@ import de.hsrm.mi.raumplaner.exceptions.ExceptionKeywords;
 import de.hsrm.mi.raumplaner.exceptions.MoveException;
 import de.hsrm.mi.raumplaner.exceptions.ResizeException;
 import de.hsrm.mi.raumplaner.exceptions.RotationException;
+import de.hsrm.mi.raumplaner.model.Fenster;
 import de.hsrm.mi.raumplaner.model.Grundriss;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
@@ -165,8 +166,8 @@ public class Utils {
                     .map(r -> (Rectangle) r)
                     .toList();
             Rectangle m = rectangleView.getRectangle();
-            if (!Utils.canPlace(m, alle) || !Utils.isInsideGrundriss(m, grundriss)) {
-                String msg = Utils.canPlace(m, alle) ? "Unzulässige Position!"
+            if (!Utils.canPlace(m, alle, grundriss)) {
+                String msg = Utils.canPlace(m, alle, grundriss) ? "Unzulässige Position!"
                         : "Illegales Stapeln wurde verhindert!";
                 // zurücksetzen
                 rectangleView.setLayoutX(oldPosition[0]);
@@ -227,12 +228,31 @@ public class Utils {
      * @param alle Liste aller Möbelstücke im Grundriss
      * @return {@code true}, wenn die Platzierung erlaubt ist
      */
-    public static boolean canPlace(Rectangle top, List<Rectangle> alle) {
+    public static boolean canPlace(Rectangle top, List<Rectangle> alle, Grundriss grundriss) {
         for (Rectangle bottom : alle) {
             if (bottom == top)
-                continue; // sich selbst überspringen
+                continue;
             if (overlaps(top, bottom) && !canBeStackedOn(top, bottom)) {
-                return false; // Kollision mit einem unzulässigen Möbelstück
+                return false;
+            }
+        }
+
+        if (!isInsideGrundriss(top, grundriss)) {
+            return false;
+        }
+
+        if (top instanceof Tuer) {
+            boolean vollAufWand = alle.stream()
+                    .filter(bottom -> bottom instanceof Wand)
+                    .anyMatch(wand -> isFullyInside(top, wand));
+            if (!vollAufWand) {
+                return false;
+            }
+        }
+
+        if (top instanceof Fenster) {
+            if (!isLongSideAtEdge(top, grundriss)) {
+                return false;
             }
         }
         return true; // keine Probleme gefunden
@@ -584,4 +604,45 @@ public class Utils {
             default -> throw new RuntimeException("Unbekannter Exception-Typ: " + keyword);
         }
     }
+
+    public static boolean isFullyInside(Rectangle inner, Rectangle outer) {
+        double ix = ((PositionableRectangle) inner).getPosition().getX();
+        double iy = ((PositionableRectangle) inner).getPosition().getY();
+        double iw = inner.getBreite();
+        double ih = inner.getLaenge();
+
+        double ox = ((PositionableRectangle) outer).getPosition().getX();
+        double oy = ((PositionableRectangle) outer).getPosition().getY();
+        double ow = outer.getBreite();
+        double oh = outer.getLaenge();
+
+        return ix >= ox &&
+                iy >= oy &&
+                (ix + iw) <= (ox + ow) &&
+                (iy + ih) <= (oy + oh);
+    }
+
+    public static boolean isLongSideAtEdge(Rectangle r, Grundriss grundriss) {
+        Position pos = ((PositionableRectangle) r).getPosition();
+        double x = pos.getX();
+        double y = pos.getY();
+        double breite = r.getBreite();
+        double laenge = r.getLaenge();
+
+        double grundrissBreite = grundriss.getBreite();
+        double grundrissHöhe = grundriss.getLaenge();
+
+        boolean longerSideIsHorizontal = breite >= laenge;
+
+        if (longerSideIsHorizontal) {
+            boolean oben = y <= 0 && x >= 0 && (x + breite) <= grundrissBreite;
+            boolean unten = (y + laenge) >= grundrissHöhe && x >= 0 && (x + breite) <= grundrissBreite;
+            return oben || unten;
+        } else {
+            boolean links = x <= 0 && y >= 0 && (y + laenge) <= grundrissHöhe;
+            boolean rechts = (x + breite) >= grundrissBreite && y >= 0 && (y + laenge) <= grundrissHöhe;
+            return links || rechts;
+        }
+    }
+
 }
