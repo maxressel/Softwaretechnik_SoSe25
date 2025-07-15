@@ -17,7 +17,10 @@ import javafx.scene.paint.Paint;
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
 @JsonSubTypes({
         @JsonSubTypes.Type(value = Grundriss.class, name = "grundriss"),
-        @JsonSubTypes.Type(value = Moebelstueck.class, name = "moebelstueck")
+        @JsonSubTypes.Type(value = Moebelstueck.class, name = "moebelstueck"),
+        @JsonSubTypes.Type(value = Tuer.class, name = "tuer"),
+        @JsonSubTypes.Type(value = Wand.class, name = "wand"),
+        @JsonSubTypes.Type(value = Fenster.class, name = "fenster")
 })
 public abstract class Rectangle {
     protected String name;
