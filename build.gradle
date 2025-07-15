@@ -24,6 +24,10 @@ javafx {
     modules = [ 'javafx.controls', 'javafx.fxml' ]
 }
 
+javadoc {
+    destinationDir = file("${buildDir}/docs/javadoc")
+}
+
 // Zusaetzlich benuetigte Abhaengigkeiten
 dependencies {
     // wir brauchen dieses jython-standalone-Jar in Version 2.7.4
