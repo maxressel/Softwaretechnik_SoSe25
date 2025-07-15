@@ -18,7 +18,6 @@ import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuView;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import de.hsrm.mi.raumplaner.utils.Utils;
 import javafx.scene.control.Alert;
-import javafx.scene.layout.HBox;
 import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
 
@@ -75,6 +74,8 @@ public class RaumplanerViewController {
                     raumplanerView.updateGrundrissLaenge(newLaenge);
 
                     resizeWindowToGrundriss(grundriss.getBreite(), newLaenge);
+
+                    grundrissView.refresh();
                 } else {
                     // Fehlermeldung anzeigen
                     Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -101,6 +102,9 @@ public class RaumplanerViewController {
                     raumplanerView.updateGrundrissBreite(newBreite);
 
                     resizeWindowToGrundriss(newBreite, grundriss.getLaenge());
+
+                    grundrissView.refresh();
+
                 } else {
                     // Fehlermeldung anzeigen
                     Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -131,15 +135,14 @@ public class RaumplanerViewController {
         raumplanerView = new RaumplanerView(menuBarView, moebelMenuView, grundrissView);
 
         // TESTING TESTING
-        /*
-         * Random random = new Random();
-         * for (int i = 0; i < 3; i++) {
-         * addMoebelstueck(
-         * new Moebelstueck("Möbel " + (i + 1), i, random.nextInt(100, 300),
-         * random.nextInt(100, 300),
-         * null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
-         * }
-         */
+
+        Random random = new Random();
+        for (int i = 0; i < 3; i++) {
+            addMoebelstueck(
+                    new Moebelstueck("Möbel " + (i + 1), i, random.nextInt(100, 300),
+                            random.nextInt(100, 300),
+                            null, new Position(0, 0), Paint.valueOf("#7676d1ff")));
+        }
 
     }
 
