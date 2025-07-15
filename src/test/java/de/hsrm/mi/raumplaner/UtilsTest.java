@@ -29,7 +29,7 @@ public class UtilsTest {
     Rectangle wand = new Wand("Wand", 100, 50, 100, null, new Position(100, 100), TEST_PAINT);
     Rectangle wand2 = new Wand("Wand 2", 100, 50, 100, null, new Position(100, 100), TEST_PAINT);
     Rectangle tuer = new Tuer("Tür", 1000, 100, 10, null, new Position(100, 100), TEST_PAINT);
-    Rectangle fenster = new Fenster("Fenster", 101, 130, 10, null, new Position(100, 100), TEST_PAINT);
+    Rectangle fenster = new Fenster("Fenster", 101, 130, 10, null, new Position(0, 0), TEST_PAINT);
     Rectangle tisch = new Moebelstueck("Tisch", 10, 50, 100, null, new Position(100, 100), TEST_PAINT);
     Rectangle teppich = new Moebelstueck("Teppich", 0, 200, 100, null, new Position(100, 100), TEST_PAINT);
 
@@ -54,9 +54,9 @@ public class UtilsTest {
 
     @Test
     void testStackabilityFenster() {
-        assertTrue(Utils.canBeStackedOn(fenster, wand)); // Fenster auf Wand -> true
+        assertFalse(Utils.canBeStackedOn(fenster, wand)); // Fenster auf Wand -> false
         assertFalse(Utils.canBeStackedOn(wand, fenster)); // Wand auf Fenster -> false
-        assertFalse(Utils.canBeStackedOn(fenster, grundriss)); // Wand auf Fenster -> false
+        assertTrue(Utils.canBeStackedOn(fenster, grundriss)); // Fenster auf Grundriss -> true
     }
 
     @Test

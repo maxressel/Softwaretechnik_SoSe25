@@ -55,22 +55,22 @@ public class MoebelMenuView extends VBox {
                                                 Paint.valueOf("#c07faaff")),
                                 "Teppich");
                 SchabloneView horWandSchablone = new SchabloneView(
-                                new Wand("Hor. Wand", 1, 10, 200, null, DEFAULTPOSITION,
+                                new Wand("Hor. Wand", 1, 15, 200, null, DEFAULTPOSITION,
                                                 Paint.valueOf("#666688")),
                                 "Hor. Wand");
                 SchabloneView vertWandSchablone = new SchabloneView(
-                                new Wand("Vert. Wand", 1, 200, 10, null, DEFAULTPOSITION,
+                                new Wand("Vert. Wand", 1, 200, 15, null, DEFAULTPOSITION,
                                                 Paint.valueOf("#666688")),
                                 "Vert. Wand");
                 SchabloneView horTuerSchablone = new SchabloneView(
                                 new Tuer("hor. Tür", 2, 100, 8, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")), "hor. Tür");
                 SchabloneView horFensterSchablone = new SchabloneView(
-                                new Fenster("hor. Fenster", 0, 80, 8, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")),
+                                new Fenster("hor. Fenster", 1, 80, 8, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")),
                                 "hor. Fenster");
                 SchabloneView vertTuerSchablone = new SchabloneView(
-                                new Tuer("hor. Tür", 2, 8, 100, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")), "hor. Tür");
+                                new Tuer("vert. Tür", 2, 8, 100, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")), "vert. Tür");
                 SchabloneView vertFensterSchablone = new SchabloneView(
-                                new Fenster("vert. Fenster", 0, 8, 80, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")),
+                                new Fenster("vert. Fenster", 1, 8, 80, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")),
                                 "vert. Fenster");
                 schablonen.addAll(
                                 Arrays.asList(
