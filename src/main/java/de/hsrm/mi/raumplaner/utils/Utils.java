@@ -581,7 +581,7 @@ public class Utils {
             case MOVE -> throw new MoveException(message);
             case RESIZE -> throw new ResizeException(message);
             case ROTATE -> throw new RotationException(message);
-            default -> throw new RuntimeException("Unbekannter Exception-Typ: " + keyword);
+            default -> throw new RuntimeException(message);
         }
     }
 }

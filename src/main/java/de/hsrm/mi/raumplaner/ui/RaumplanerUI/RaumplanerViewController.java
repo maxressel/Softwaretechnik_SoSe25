@@ -46,7 +46,8 @@ public class RaumplanerViewController {
         // MenuBarListener direkt hier setzen
         menuBarController.setMenuBarListener(new MenuBarListener() {
             @Override
-            public void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge) throws MoveException, ResizeException, RotationException {
+            public void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge)
+                    throws MoveException, ResizeException, RotationException {
                 int oldLaenge = moebelstueck.getLaenge();
                 List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
                         .filter(r -> r instanceof PositionableRectangle)
@@ -63,7 +64,8 @@ public class RaumplanerViewController {
             }
 
             @Override
-            public void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite) throws MoveException, ResizeException, RotationException {
+            public void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite)
+                    throws MoveException, ResizeException, RotationException {
                 int oldBreite = moebelstueck.getBreite();
                 List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
                         .filter(r -> r instanceof PositionableRectangle)
@@ -81,7 +83,8 @@ public class RaumplanerViewController {
             }
 
             @Override
-            public void onWinkelChangeRequested(Rectangle moebelstueck, double newWinkel) throws MoveException, ResizeException, RotationException {
+            public void onWinkelChangeRequested(Rectangle moebelstueck, double newWinkel)
+                    throws MoveException, ResizeException, RotationException {
                 double deltaWinkel = newWinkel - moebelstueck.getWinkel();
                 rotate(moebelstueck, deltaWinkel);
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
@@ -160,7 +163,7 @@ public class RaumplanerViewController {
         }
     }
 
-    public void rotate(Rectangle moebelstueck, double delta) throws MoveException, ResizeException, RotationException{
+    public void rotate(Rectangle moebelstueck, double delta) throws RotationException {
         double temp = moebelstueck.getWinkel();
         moebelstueck.setWinkel((moebelstueck.getWinkel() + delta) % 360);
         if (moebelstueck.getWinkel() < 0) {
@@ -170,11 +173,11 @@ public class RaumplanerViewController {
                 .filter(r -> r instanceof PositionableRectangle)
                 .toList();
         if (!Utils.isInsideGrundriss(moebelstueck, grundriss) || !Utils.canPlace(moebelstueck, moebelstuecke)) {
-            String msg = Utils.canPlace(moebelstueck, moebelstuecke) ? "Möbelstück muss sich auch nach der Rotiation noch innerhalb des Grundriss befinden"
-                            : "Illegales Stapeln durch Veränderung der Rotation wurde verhindert!";
+            String msg = Utils.canPlace(moebelstueck, moebelstuecke)
+                    ? "Möbelstück muss sich auch nach der Rotiation noch innerhalb des Grundriss befinden"
+                    : "Illegales Stapeln durch Veränderung der Rotation wurde verhindert!";
             moebelstueck.setWinkel(temp);
-            // Utils.showWarning(msg);
-            Utils.throwException(ExceptionKeywords.ROTATE, msg);
+            throw new RotationException(msg);
         }
         System.out.println("Winkel von m: " + moebelstueck.getWinkel());
     }
