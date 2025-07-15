@@ -169,21 +169,37 @@ public class MenuBarController {
 
         // Listener für Grundriss Länge - bei Enter oder Focus Lost
         menubarView.getLaengeField().setOnAction(e -> {
-            onGrundrissLaengeChanged(menubarView.getLaengeField().getText());
+            try {
+                onGrundrissLaengeChanged(menubarView.getLaengeField().getText());
+            } catch (ResizeException e1) {
+                Utils.showWarning(e1.getMessage());
+            }
         });
         menubarView.getLaengeField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
             if (!newFocus) {
-                onGrundrissLaengeChanged(menubarView.getLaengeField().getText());
+                try {
+                    onGrundrissLaengeChanged(menubarView.getLaengeField().getText());
+                } catch (ResizeException e1) {
+                    Utils.showWarning(e1.getMessage());
+                }
             }
         });
 
         // Listener für Grundriss Breite - bei Enter oder Focus Lost
         menubarView.getBreiteField().setOnAction(e -> {
-            onGrundrissBreiteChanged(menubarView.getBreiteField().getText());
+            try {
+                onGrundrissBreiteChanged(menubarView.getBreiteField().getText());
+            } catch (Exception e1) {
+                Utils.showWarning(e1.getMessage());
+            }
         });
         menubarView.getBreiteField().focusedProperty().addListener((obs, oldFocus, newFocus) -> {
             if (!newFocus) {
-                onGrundrissBreiteChanged(menubarView.getBreiteField().getText());
+                try {
+                    onGrundrissBreiteChanged(menubarView.getBreiteField().getText());
+                } catch (Exception e1) {
+                    Utils.showWarning(e1.getMessage());
+                }
             }
         });
 
@@ -273,8 +289,10 @@ public class MenuBarController {
 
     /**
      * Wird aufgerufen, wenn sich die Grundriss-Länge ändert
+     * 
+     * @throws ResizeException
      */
-    private void onGrundrissLaengeChanged(String newValue) {
+    private void onGrundrissLaengeChanged(String newValue) throws ResizeException {
         try {
             // Leere oder null Werte ignorieren - TextField auf alten Wert zurücksetzen
             if (newValue == null || newValue.trim().isEmpty()) {
@@ -306,8 +324,10 @@ public class MenuBarController {
 
     /**
      * Wird aufgerufen, wenn sich die Grundriss-Breite ändert
+     * 
+     * @throws ResizeException
      */
-    private void onGrundrissBreiteChanged(String newValue) {
+    private void onGrundrissBreiteChanged(String newValue) throws ResizeException {
         try {
             // Leere oder null Werte ignorieren - TextField auf alten Wert zurücksetzen
             if (newValue == null || newValue.trim().isEmpty()) {

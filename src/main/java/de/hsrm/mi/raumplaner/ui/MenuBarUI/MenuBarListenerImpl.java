@@ -81,7 +81,8 @@ public class MenuBarListenerImpl implements MenuBarListener {
     }
 
     @Override
-    public void onGrundrissLaengeChangeRequested(Grundriss grundriss, int newLaenge) {
+    public void onGrundrissLaengeChangeRequested(Grundriss grundriss, int newLaenge)
+            throws ResizeException {
         if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
             grundriss.setLaenge(newLaenge);
             menuBarController.updateGrundrissFields();
@@ -89,20 +90,12 @@ public class MenuBarListenerImpl implements MenuBarListener {
             raumplanerView.updateGrundrissLaenge(newLaenge);
             raumplanerViewController.resizeWindowToGrundriss(grundriss.getBreite(), newLaenge);
             grundrissView.refresh();
-        } else {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Änderung nicht möglich");
-            alert.setHeaderText(null);
-            alert.setContentText(
-                    "Die Grundriss-Länge kann nur geändert werden, wenn keine Möbelstücke vorhanden sind!");
-            alert.showAndWait();
-            menuBarController.updateGrundrissFields();
-            grundrissController.updateGrundrissSize();
         }
     }
 
     @Override
-    public void onGrundrissBreiteChangeRequested(Grundriss grundriss, int newBreite) {
+    public void onGrundrissBreiteChangeRequested(Grundriss grundriss, int newBreite)
+            throws ResizeException {
         if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
             grundriss.setBreite(newBreite);
             menuBarController.updateGrundrissFields();
@@ -110,15 +103,6 @@ public class MenuBarListenerImpl implements MenuBarListener {
             raumplanerView.updateGrundrissBreite(newBreite);
             raumplanerViewController.resizeWindowToGrundriss(newBreite, grundriss.getLaenge());
             grundrissView.refresh();
-        } else {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Änderung nicht möglich");
-            alert.setHeaderText(null);
-            alert.setContentText(
-                    "Die Grundriss-Breite kann nur geändert werden, wenn keine Möbelstücke vorhanden sind!");
-            alert.showAndWait();
-            menuBarController.updateGrundrissFields();
-            grundrissController.updateGrundrissSize();
         }
     }
 }
