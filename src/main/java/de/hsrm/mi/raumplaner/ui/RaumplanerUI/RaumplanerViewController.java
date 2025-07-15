@@ -15,6 +15,7 @@ import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissController;
 import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarController;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarListener;
+import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarListenerImpl;
 import de.hsrm.mi.raumplaner.ui.MenuBarUI.MenuBarView;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuController;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelMenuView;
@@ -46,106 +47,8 @@ public class RaumplanerViewController {
         grundrissController = new GrundrissController();
 
         // MenuBarListener direkt hier setzen
-        menuBarController.setMenuBarListener(new MenuBarListener() {
-            @Override
-            public void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge) throws ResizeException {
-                int oldLaenge = moebelstueck.getLaenge();
-                List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
-                        .filter(r -> r instanceof PositionableRectangle)
-                        .toList();
-                moebelstueck.setLaenge(newLaenge);
-                if (!Utils.canPlace(moebelstueck, moebelstuecke, grundriss)) {
-                    String msg = !Utils.isInsideGrundriss(moebelstueck, grundriss) ? "Länge muss in Grundriss passen"
-                            : "Illegales Stapeln durch Veränderung der Länge wurde verhindert!";
-                    moebelstueck.setLaenge(oldLaenge);
-                    throw new ResizeException(msg);
-                }
-                RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
-            }
-
-            @Override
-            public void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite) throws ResizeException {
-                int oldBreite = moebelstueck.getBreite();
-                List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
-                        .filter(r -> r instanceof PositionableRectangle)
-                        .toList();
-                moebelstueck.setBreite(newBreite);
-                if (!Utils.canPlace(moebelstueck, moebelstuecke, grundriss)) {
-
-                    String msg = !Utils.isInsideGrundriss(moebelstueck, grundriss) ? "Breite muss in Grundriss passen"
-                            : "Illegales Stapeln durch Veränderung der Breite wurde verhindert!";
-                    moebelstueck.setBreite(oldBreite);
-                    throw new ResizeException(msg);
-                }
-                RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
-            }
-
-            @Override
-            public void onWinkelChangeRequested(Rectangle moebelstueck, double newWinkel)
-                    throws MoveException, ResizeException, RotationException {
-                double deltaWinkel = newWinkel - moebelstueck.getWinkel();
-                rotate(moebelstueck, deltaWinkel);
-                RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
-            }
-
-            @Override
-            public void onGrundrissLaengeChangeRequested(Grundriss grundriss, int newLaenge) {
-                // Prüfen ob Grundriss leer ist
-                if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
-                    grundriss.setLaenge(newLaenge);
-                    // TextField mit neuem Wert aktualisieren
-                    menuBarController.updateGrundrissFields();
-                    grundrissController.updateGrundrissSize();
-                    raumplanerView.updateGrundrissLaenge(newLaenge);
-
-                    resizeWindowToGrundriss(grundriss.getBreite(), newLaenge);
-
-                    grundrissView.refresh();
-                } else {
-                    // Fehlermeldung anzeigen
-                    Alert alert = new Alert(Alert.AlertType.WARNING);
-                    alert.setTitle("Änderung nicht möglich");
-                    alert.setHeaderText(null);
-                    alert.setContentText(
-                            "Die Grundriss-Länge kann nur geändert werden, wenn keine Möbelstücke vorhanden sind!");
-                    alert.showAndWait();
-
-                    // TextField auf alten Wert zurücksetzen
-                    menuBarController.updateGrundrissFields();
-                    grundrissController.updateGrundrissSize();
-                }
-            }
-
-            @Override
-            public void onGrundrissBreiteChangeRequested(Grundriss grundriss, int newBreite) {
-                // Prüfen ob Grundriss leer ist
-                if (grundriss.getChildren() == null || grundriss.getChildren().isEmpty()) {
-                    grundriss.setBreite(newBreite);
-                    // TextField mit neuem Wert aktualisieren
-                    menuBarController.updateGrundrissFields();
-                    grundrissController.updateGrundrissSize();
-                    raumplanerView.updateGrundrissBreite(newBreite);
-
-                    resizeWindowToGrundriss(newBreite, grundriss.getLaenge());
-
-                    grundrissView.refresh();
-
-                } else {
-                    // Fehlermeldung anzeigen
-                    Alert alert = new Alert(Alert.AlertType.WARNING);
-                    alert.setTitle("Änderung nicht möglich");
-                    alert.setHeaderText(null);
-                    alert.setContentText(
-                            "Die Grundriss-Breite kann nur geändert werden, wenn keine Möbelstücke vorhanden sind!");
-                    alert.showAndWait();
-
-                    // TextField auf alten Wert zurücksetzen
-                    menuBarController.updateGrundrissFields();
-                    grundrissController.updateGrundrissSize();
-                }
-            }
-
-        });
+        menuBarController.setMenuBarListener(
+                new MenuBarListenerImpl(this, menuBarController, grundrissController, raumplanerView, grundrissView));
 
         menuBarController.updateGrundrissFields();
 
@@ -212,7 +115,7 @@ public class RaumplanerViewController {
     /**
      * Aktualisiert alle Views, die das gegebene Möbelstück anzeigen
      */
-    private void updateViewsForMoebelstueck(Rectangle moebelstueck) {
+    public void updateViewsForMoebelstueck(Rectangle moebelstueck) {
         // Alle RectangleViews im GrundrissController durchsuchen und das entsprechende
         // aktualisieren
         if (grundrissController != null) {
@@ -239,7 +142,7 @@ public class RaumplanerViewController {
         System.out.println("Winkel von m: " + moebelstueck.getWinkel());
     }
 
-    private void resizeWindowToGrundriss(int neueBreite, int neueLaenge) {
+    public void resizeWindowToGrundriss(int neueBreite, int neueLaenge) {
         int zusatzBreite = 300;
         int zusatzHoehe = 120;
         int maxWindowWidth = 1920;
