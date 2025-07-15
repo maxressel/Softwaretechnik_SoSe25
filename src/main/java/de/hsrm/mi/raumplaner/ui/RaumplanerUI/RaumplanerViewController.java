@@ -48,8 +48,7 @@ public class RaumplanerViewController {
         // MenuBarListener direkt hier setzen
         menuBarController.setMenuBarListener(new MenuBarListener() {
             @Override
-            public void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge)
-                    throws MoveException, ResizeException, RotationException {
+            public void onLaengeChangeRequested(Rectangle moebelstueck, int newLaenge) throws ResizeException {
                 int oldLaenge = moebelstueck.getLaenge();
                 List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
                         .filter(r -> r instanceof PositionableRectangle)
@@ -59,15 +58,13 @@ public class RaumplanerViewController {
                     String msg = !Utils.isInsideGrundriss(moebelstueck, grundriss) ? "Länge muss in Grundriss passen"
                             : "Illegales Stapeln durch Veränderung der Länge wurde verhindert!";
                     moebelstueck.setLaenge(oldLaenge);
-                    // Utils.showInfo(grundrissView, msg, 10, 10);
-                    Utils.throwException(ExceptionKeywords.RESIZE, msg);
+                    throw new ResizeException(msg);
                 }
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
             }
 
             @Override
-            public void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite)
-                    throws MoveException, ResizeException, RotationException {
+            public void onBreiteChangeRequested(Rectangle moebelstueck, int newBreite) throws ResizeException {
                 int oldBreite = moebelstueck.getBreite();
                 List<Rectangle> moebelstuecke = grundriss.getChildren().stream()
                         .filter(r -> r instanceof PositionableRectangle)
@@ -78,8 +75,7 @@ public class RaumplanerViewController {
                     String msg = !Utils.isInsideGrundriss(moebelstueck, grundriss) ? "Breite muss in Grundriss passen"
                             : "Illegales Stapeln durch Veränderung der Breite wurde verhindert!";
                     moebelstueck.setBreite(oldBreite);
-                    // Utils.showInfo(grundrissView, msg, 10, 10);
-                    Utils.throwException(ExceptionKeywords.RESIZE, msg);
+                    throw new ResizeException(msg);
                 }
                 RaumplanerViewController.this.updateViewsForMoebelstueck(moebelstueck);
             }

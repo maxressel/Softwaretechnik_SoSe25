@@ -185,13 +185,7 @@ public class Utils {
                 // showInfo(parent, msg, 10, 10);
                 parent.getChildren().remove(rectangleView);
                 parent.getChildren().add(originalIndex[0], rectangleView);
-                try {
-                    throwException(ExceptionKeywords.MOVE, msg);
-                } catch (MoveException | ResizeException | RotationException e1) {
-                    e1.printStackTrace();
-                    System.err.println("Fehler: " + e1.getMessage());
-                }
-
+                System.err.println(msg);
             } else {
                 ((PositionableRectangle) m)
                         .setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
@@ -591,23 +585,6 @@ public class Utils {
         PauseTransition pauseInfo = new PauseTransition(Duration.seconds(2));
         pauseInfo.setOnFinished(ev -> parent.getChildren().remove(infoLabel));
         pauseInfo.play();
-    }
-
-    /**
-     * Wirft eine spezialisierte Exception passend zum {@link ExceptionKeywords}.
-     *
-     * @param keyword Typ der Exception
-     * @param message Fehlermeldung
-     * @throws Exception die passende Exception
-     */
-    public static void throwException(ExceptionKeywords keyword, String message)
-            throws MoveException, ResizeException, RotationException {
-        switch (keyword) {
-            case MOVE -> throw new MoveException(message);
-            case RESIZE -> throw new ResizeException(message);
-            case ROTATE -> throw new RotationException(message);
-            default -> throw new RuntimeException(message);
-        }
     }
 
     public static boolean isFullyInside(Rectangle inner, Rectangle outer) {
