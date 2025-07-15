@@ -7,6 +7,8 @@ import java.util.List;
 import de.hsrm.mi.raumplaner.model.Fenster;
 import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
+import de.hsrm.mi.raumplaner.model.Tuer;
+import de.hsrm.mi.raumplaner.model.Wand;
 import de.hsrm.mi.raumplaner.ui.MoebelMenuUI.MoebelSchabloneUI.SchabloneView;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -51,11 +53,11 @@ public class MoebelMenuView extends VBox {
         SchabloneView teppichSchablone = new SchabloneView(
                 new Moebelstueck("Teppich", 0, 500, 200, null, DEFAULTPOSITION, Paint.valueOf("#c07faaff")), "Teppich");
         SchabloneView horWandSchablone = new SchabloneView(
-                new Moebelstueck("Hor. Wand", TESTSTACKABILITY, 20, 200, null, DEFAULTPOSITION,
+                new Wand("Hor. Wand", TESTSTACKABILITY, 20, 200, null, DEFAULTPOSITION,
                         Paint.valueOf("#666688")),
                 "Hor. Wand");
         SchabloneView vertWandSchablone = new SchabloneView(
-                new Moebelstueck("Vert. Wand", TESTSTACKABILITY, 200, 20, null, DEFAULTPOSITION,
+                new Wand("Vert. Wand", TESTSTACKABILITY, 200, 20, null, DEFAULTPOSITION,
                         Paint.valueOf("#666688")),
                 "Vert. Wand");
 
