@@ -264,7 +264,9 @@ public class Utils {
      * Hilfsfunktion zum anzeigen von Warnungen
      *
      * @param text darzustellender Text
+     * @deprecated use {@link #showInfo(Pane, String, double, double)} instead.
      */
+    @Deprecated
     public static void showWarning(String text) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Ungültige Platzierung");
@@ -295,6 +297,10 @@ public class Utils {
         PauseTransition pauseInfo = new PauseTransition(Duration.seconds(2));
         pauseInfo.setOnFinished(ev -> parent.getChildren().remove(infoLabel));
         pauseInfo.play();
+    }
+
+    public static void showInfo(Pane parent, String text) {
+        showInfo(parent, text, 10, 10);
     }
 
     /**

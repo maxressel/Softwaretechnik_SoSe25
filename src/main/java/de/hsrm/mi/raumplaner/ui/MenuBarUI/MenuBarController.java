@@ -114,7 +114,7 @@ public class MenuBarController {
                 try {
                     onLaengeChanged(menubarView.getObjLaengeField().getText());
                 } catch (MoveException | ResizeException | RotationException e1) {
-                    Utils.showWarning(e1.getMessage());
+                    Utils.showInfo(rvc.getGrundrissView(), e1.getMessage());
                 }
             }
         });
@@ -123,7 +123,7 @@ public class MenuBarController {
                 try {
                     onLaengeChanged(menubarView.getObjLaengeField().getText());
                 } catch (MoveException | ResizeException | RotationException e1) {
-                    Utils.showWarning(e1.getMessage());
+                    Utils.showInfo(rvc.getGrundrissView(), e1.getMessage());
                 }
             }
         });
@@ -134,7 +134,7 @@ public class MenuBarController {
                 try {
                     onBreiteChanged(menubarView.getObjBreiteField().getText());
                 } catch (MoveException | ResizeException | RotationException e1) {
-                    Utils.showWarning(e1.getMessage());
+                    Utils.showInfo(rvc.getGrundrissView(), e1.getMessage());
                 }
             }
         });
@@ -143,7 +143,7 @@ public class MenuBarController {
                 try {
                     onBreiteChanged(menubarView.getObjBreiteField().getText());
                 } catch (MoveException | ResizeException | RotationException e1) {
-                    Utils.showWarning(e1.getMessage());
+                    Utils.showInfo(rvc.getGrundrissView(), e1.getMessage());
                 }
             }
         });
@@ -154,7 +154,7 @@ public class MenuBarController {
                 try {
                     onWinkelChanged(menubarView.getObjWinkelField().getText());
                 } catch (MoveException | ResizeException | RotationException e1) {
-                    Utils.showWarning(e1.getMessage());
+                    Utils.showInfo(rvc.getGrundrissView(), e1.getMessage());
                 }
             }
         });
@@ -163,7 +163,7 @@ public class MenuBarController {
                 try {
                     onWinkelChanged(menubarView.getObjWinkelField().getText());
                 } catch (MoveException | ResizeException | RotationException e1) {
-                    Utils.showWarning(e1.getMessage());
+                    Utils.showInfo(rvc.getGrundrissView(), e1.getMessage());
                 }
             }
         });
