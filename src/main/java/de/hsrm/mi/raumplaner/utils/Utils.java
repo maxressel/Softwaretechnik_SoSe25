@@ -316,6 +316,9 @@ public class Utils {
         if ((top instanceof Wand) && (bottom instanceof Wand)) {
             return true;
         }
+        if ((top instanceof Fenster) && (bottom instanceof Wand)) {
+            return false;
+        }
         return top.getStackability() > bottom.getStackability();
     };
 
