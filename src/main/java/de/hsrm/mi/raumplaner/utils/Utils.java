@@ -5,19 +5,13 @@ import java.util.function.Supplier;
 
 import de.hsrm.mi.raumplaner.commands.CommandManager;
 import de.hsrm.mi.raumplaner.commands.MoveCommand;
-import de.hsrm.mi.raumplaner.exceptions.ExceptionKeywords;
-import de.hsrm.mi.raumplaner.exceptions.MoveException;
-import de.hsrm.mi.raumplaner.exceptions.ResizeException;
-import de.hsrm.mi.raumplaner.exceptions.RotationException;
 import de.hsrm.mi.raumplaner.model.Fenster;
 import de.hsrm.mi.raumplaner.model.Grundriss;
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.model.Tuer;
 import de.hsrm.mi.raumplaner.model.Wand;
-import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Point2D;
@@ -26,8 +20,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.util.Duration;
-import javafx.animation.PauseTransition;
-import javafx.geometry.Point2D;
 
 public class Utils {
     private Utils() {
@@ -75,6 +67,7 @@ public class Utils {
     public static void makeDraggable(RectangleView rectangleView, Supplier<Boolean> isDraggable) {
         final double[] dragDelta = new double[2];
         final double[] oldPosition = new double[2];
+        final int[] originalIndex = { 0 };
 
         rectangleView.setOnMousePressed(e -> {
             if (!isDraggable.get())
@@ -85,6 +78,9 @@ public class Utils {
 
             oldPosition[0] = rectangleView.getLayoutX();
             oldPosition[1] = rectangleView.getLayoutY();
+
+            Pane parent = (Pane) rectangleView.getParent();
+            originalIndex[0] = parent.getChildren().indexOf(rectangleView);
             rectangleView.toFront();
         });
 
@@ -167,8 +163,8 @@ public class Utils {
                     .toList();
             Rectangle m = rectangleView.getRectangle();
             if (!Utils.canPlace(m, alle, grundriss)) {
-                String msg = Utils.canPlace(m, alle, grundriss) ? "Unzulässige Position!"
-                        : "Illegales Stapeln wurde verhindert!";
+                String msg = !Utils.isInsideGrundriss(m, grundriss) ? "Unzulässige Position!"
+                        : "Stapeln wurde verhindert!";
                 // zurücksetzen
                 rectangleView.setLayoutX(oldPosition[0]);
                 rectangleView.setLayoutY(oldPosition[1]);
@@ -180,13 +176,9 @@ public class Utils {
                 pause.setOnFinished(ev -> rectangleView.setStyle(""));
                 pause.play();
                 // showInfo(parent, msg, 10, 10);
-                try {
-                    throwException(ExceptionKeywords.MOVE, msg);
-                } catch (MoveException | ResizeException | RotationException e1) {
-                    e1.printStackTrace();
-                    System.err.println("Fehler: " + e1.getMessage());
-                }
-
+                parent.getChildren().remove(rectangleView);
+                parent.getChildren().add(originalIndex[0], rectangleView);
+                System.err.println(msg);
             } else {
                 ((PositionableRectangle) m)
                         .setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
@@ -198,35 +190,26 @@ public class Utils {
     }
 
     /**
-     * Prüft, ob das Möbelstück {@code top} auf dem Möbelstück {@code bottom}
-     * gestapelt
-     * werden darf. Dazu muss {@code top} einen höheren Stackability-Wert haben
-     * als {@code bottom}.
-     *
-     * @param top    das obere Möbelstück
-     * @param bottom das untere Möbelstück
-     * @return {@code true}, wenn {@code top} auf {@code bottom} gestapelt werden
-     *         darf
-     */
-    public static boolean canBeStackedOn(Rectangle top, Rectangle bottom) {
-        System.out.println(top instanceof Wand);
-
-        System.out.println(bottom instanceof Wand);
-
-        if ((top instanceof Wand) && (bottom instanceof Wand)) {
-            return true;
-        }
-        return top.getStackability() > bottom.getStackability();
-    };
-
-    /**
      * Prüft, ob das Möbelstück {@code top} an seiner aktuellen Position
-     * platziert werden darf. Dazu wird überprüft, ob es sich mit anderen
-     * Möbelstücken überlappt und die Stapel-Regeln eingehalten werden.
+     * gültig platziert werden darf.
+     * 
+     * Dazu wird überprüft:
+     * 
+     * - ob es sich mit anderen Möbelstücken überlappt und dabei die Stapelregeln
+     * eingehalten werden ({@link #canBeStackedOn(Rectangle, Rectangle)})
+     * - ob es vollständig innerhalb des {@link Grundriss} liegt
+     * - falls es eine {@link Tuer} ist: ob es vollständig auf einer {@link Wand}
+     * liegt
+     * - falls es ein {@link Fenster} ist: ob seine lange Seite am äußeren Rand
+     * des {@link Grundriss} anliegt
+     * 
+     * Wird eine dieser Bedingungen verletzt, gilt die Platzierung als ungültig.
      *
-     * @param top  das zu prüfende Möbelstück
-     * @param alle Liste aller Möbelstücke im Grundriss
-     * @return {@code true}, wenn die Platzierung erlaubt ist
+     * @param top       das zu prüfende Möbelstück
+     * @param alle      Liste aller Möbelstücke im Grundriss (einschließlich
+     *                  {@code top})
+     * @param grundriss der Grundriss, in dem platziert wird
+     * @return {@code true}, wenn die Platzierung zulässig ist; {@code false} sonst
      */
     public static boolean canPlace(Rectangle top, List<Rectangle> alle, Grundriss grundriss) {
         for (Rectangle bottom : alle) {
@@ -259,6 +242,84 @@ public class Utils {
     }
 
     /**
+     * Prüft, ob das Rechteck innerhalb des Grundrisses liegt (Fassade).
+     * 
+     * Verwendet für unrotiertes Rechteck die einfache Prüfung, für rotiertes
+     * Rechteck die ausführlichere Prüfung der Eckpunkte.
+     * 
+     *
+     * @param r         Rechteck
+     * @param grundriss Grundriss
+     * @return {@code true}, wenn das Rechteck vollständig innerhalb liegt
+     */
+    public static boolean isInsideGrundriss(Rectangle r, Grundriss g) {
+        if (r.getWinkel() == 0.0) {
+            return isInsideGrundrissSimple(r, g);
+        } else {
+            return isInsideGrundrissWithRotation(r, g);
+        }
+    }
+
+    /**
+     * Hilfsfunktion zum anzeigen von Warnungen
+     *
+     * @param text darzustellender Text
+     */
+    public static void showWarning(String text) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Ungültige Platzierung");
+        alert.setHeaderText(null);
+        alert.setContentText(text);
+        alert.showAndWait();
+    }
+
+    /**
+     * Zeigt ein temporäres Infofeld mit einem Text an der gegebenen Position auf
+     * dem Parent-Pane an.
+     * 
+     * Das Infofeld wird nach 2 Sekunden automatisch wieder entfernt.
+     *
+     * @param parent das {@link Pane}, auf dem das Infofeld angezeigt werden soll
+     * @param text   der anzuzeigende Text
+     * @param x      X-Koordinate des Infofelds
+     * @param y      Y-Koordinate des Infofelds
+     */
+    public static void showInfo(Pane parent, String text, double x, double y) {
+        Label infoLabel = new Label(text);
+        infoLabel.setStyle("-fx-background-color: yellow; -fx-padding: 5; -fx-border-color: black;");
+        infoLabel.setLayoutX(x);
+        infoLabel.setLayoutY(y);
+
+        parent.getChildren().add(infoLabel);
+
+        PauseTransition pauseInfo = new PauseTransition(Duration.seconds(2));
+        pauseInfo.setOnFinished(ev -> parent.getChildren().remove(infoLabel));
+        pauseInfo.play();
+    }
+
+    /**
+     * Prüft, ob das Möbelstück {@code top} auf dem Möbelstück {@code bottom}
+     * gestapelt
+     * werden darf. Dazu muss {@code top} einen höheren Stackability-Wert haben
+     * als {@code bottom}.
+     *
+     * @param top    das obere Möbelstück
+     * @param bottom das untere Möbelstück
+     * @return {@code true}, wenn {@code top} auf {@code bottom} gestapelt werden
+     *         darf
+     */
+    private static boolean canBeStackedOn(Rectangle top, Rectangle bottom) {
+        System.out.println(top instanceof Wand);
+
+        System.out.println(bottom instanceof Wand);
+
+        if ((top instanceof Wand) && (bottom instanceof Wand)) {
+            return true;
+        }
+        return top.getStackability() > bottom.getStackability();
+    };
+
+    /**
      * Prüft, ob sich die beiden Rechtecke {@code a} und {@code b}
      * überlappen. Die Prüfung erfolgt anhand der Bounding-Boxen der
      * Rechtecke.
@@ -267,7 +328,7 @@ public class Utils {
      * @param b zweites Rechteck
      * @return {@code true}, wenn sich die beiden Rechtecke überlappen
      */
-    public static boolean overlapsSimple(Rectangle a, Rectangle b) {
+    private static boolean overlapsSimple(Rectangle a, Rectangle b) {
         Rectangle2D ra = new Rectangle2D(
                 ((PositionableRectangle) a).getPosition().getX(),
                 ((PositionableRectangle) a).getPosition().getY(),
@@ -291,7 +352,7 @@ public class Utils {
      * @param b zweites Rechteck
      * @return {@code true}, wenn die Rechtecke kollidieren, sonst {@code false}
      */
-    public static boolean overlapsWithRotation(Rectangle a, Rectangle b) {
+    private static boolean overlapsWithRotation(Rectangle a, Rectangle b) {
         Point2D[] aCorners = getCorners(a);
         Point2D[] bCorners = getCorners(b);
 
@@ -320,7 +381,7 @@ public class Utils {
      * @param b zweites Rechteck
      * @return {@code true}, wenn sich die beiden Rechtecke überlappen
      */
-    public static boolean overlaps(Rectangle a, Rectangle b) {
+    private static boolean overlaps(Rectangle a, Rectangle b) {
         if (a.getWinkel() == 0.0 && b.getWinkel() == 0.0) {
             return overlapsSimple(a, b);
         } else {
@@ -380,7 +441,7 @@ public class Utils {
      * @param posY die linke obere Y-Position, an der das Rechteck platziert ist
      * @return Array mit den vier Eckpunkten im Uhrzeigersinn, beginnend oben links
      */
-    public static Point2D[] getCornersAt(Rectangle r, double posX, double posY) {
+    private static Point2D[] getCornersAt(Rectangle r, double posX, double posY) {
         double breite = r.getBreite();
         double laenge = r.getLaenge();
         double winkelGrad = r.getWinkel();
@@ -469,7 +530,7 @@ public class Utils {
      * @param grundriss Grundriss
      * @return {@code true}, wenn das Rechteck vollständig innerhalb liegt
      */
-    public static boolean isInsideGrundrissSimple(Rectangle r, Grundriss grundriss) {
+    private static boolean isInsideGrundrissSimple(Rectangle r, Grundriss grundriss) {
         double posX = ((PositionableRectangle) r).getPosition().getX();
         double posY = ((PositionableRectangle) r).getPosition().getY();
         double breite = r.getBreite();
@@ -493,7 +554,7 @@ public class Utils {
      * @param grundriss Grundriss
      * @return {@code true}, wenn das Rechteck vollständig innerhalb liegt
      */
-    public static boolean isInsideGrundrissWithRotation(Rectangle r, Grundriss grundriss) {
+    private static boolean isInsideGrundrissWithRotation(Rectangle r, Grundriss grundriss) {
         double posX = ((PositionableRectangle) r).getPosition().getX();
         double posY = ((PositionableRectangle) r).getPosition().getY();
         double breite = r.getBreite();
@@ -533,96 +594,20 @@ public class Utils {
     }
 
     /**
-     * Prüft, ob das Rechteck innerhalb des Grundrisses liegt (Fassade).
+     * Prüft, ob die längere Seite eines Rechtecks am äußeren Rand des Grundrisses
+     * anliegt.
      * 
-     * Verwendet für unrotiertes Rechteck die einfache Prüfung, für rotiertes
-     * Rechteck die ausführlichere Prüfung der Eckpunkte.
+     * Wenn die längere Seite horizontal ist, darf sie oben oder unten am Rand
+     * anliegen.
+     * Wenn die längere Seite vertikal ist, darf sie links oder rechts am Rand
+     * anliegen.
      * 
      *
-     * @param r         Rechteck
-     * @param grundriss Grundriss
-     * @return {@code true}, wenn das Rechteck vollständig innerhalb liegt
+     * @param r         das Rechteck
+     * @param grundriss der Grundriss
+     * @return {@code true}, wenn die längere Seite des Rechtecks am Rand anliegt
      */
-    public static boolean isInsideGrundriss(Rectangle r, Grundriss g) {
-        if (r.getWinkel() == 0.0) {
-            return isInsideGrundrissSimple(r, g);
-        } else {
-            return isInsideGrundrissWithRotation(r, g);
-        }
-    }
-
-    /**
-     * Hilfsfunktion zum anzeigen von Warnungen
-     *
-     * @param text darzustellender Text
-     */
-    public static void showWarning(String text) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle("Ungültige Platzierung");
-        alert.setHeaderText(null);
-        alert.setContentText(text);
-        alert.showAndWait();
-    }
-
-    /**
-     * Zeigt ein temporäres Infofeld mit einem Text an der gegebenen Position auf
-     * dem Parent-Pane an.
-     * 
-     * Das Infofeld wird nach 2 Sekunden automatisch wieder entfernt.
-     *
-     * @param parent das {@link Pane}, auf dem das Infofeld angezeigt werden soll
-     * @param text   der anzuzeigende Text
-     * @param x      X-Koordinate des Infofelds
-     * @param y      Y-Koordinate des Infofelds
-     */
-    public static void showInfo(Pane parent, String text, double x, double y) {
-        Label infoLabel = new Label(text);
-        infoLabel.setStyle("-fx-background-color: yellow; -fx-padding: 5; -fx-border-color: black;");
-        infoLabel.setLayoutX(x);
-        infoLabel.setLayoutY(y);
-
-        parent.getChildren().add(infoLabel);
-
-        PauseTransition pauseInfo = new PauseTransition(Duration.seconds(2));
-        pauseInfo.setOnFinished(ev -> parent.getChildren().remove(infoLabel));
-        pauseInfo.play();
-    }
-
-    /**
-     * Wirft eine spezialisierte Exception passend zum {@link ExceptionKeywords}.
-     *
-     * @param keyword Typ der Exception
-     * @param message Fehlermeldung
-     * @throws Exception die passende Exception
-     */
-    public static void throwException(ExceptionKeywords keyword, String message)
-            throws MoveException, ResizeException, RotationException {
-        switch (keyword) {
-            case MOVE -> throw new MoveException(message);
-            case RESIZE -> throw new ResizeException(message);
-            case ROTATE -> throw new RotationException(message);
-            default -> throw new RuntimeException(message);
-        }
-    }
-
-    public static boolean isFullyInside(Rectangle inner, Rectangle outer) {
-        double ix = ((PositionableRectangle) inner).getPosition().getX();
-        double iy = ((PositionableRectangle) inner).getPosition().getY();
-        double iw = inner.getBreite();
-        double ih = inner.getLaenge();
-
-        double ox = ((PositionableRectangle) outer).getPosition().getX();
-        double oy = ((PositionableRectangle) outer).getPosition().getY();
-        double ow = outer.getBreite();
-        double oh = outer.getLaenge();
-
-        return ix >= ox &&
-                iy >= oy &&
-                (ix + iw) <= (ox + ow) &&
-                (iy + ih) <= (oy + oh);
-    }
-
-    public static boolean isLongSideAtEdge(Rectangle r, Grundriss grundriss) {
+    private static boolean isLongSideAtEdge(Rectangle r, Grundriss grundriss) {
         Position pos = ((PositionableRectangle) r).getPosition();
         double x = pos.getX();
         double y = pos.getY();
@@ -645,4 +630,55 @@ public class Utils {
         }
     }
 
+    /**
+     * Prüft, ob alle Ecken eines Rechtecks vollständig innerhalb eines anderen
+     * Rechtecks liegen.
+     *
+     * @param inner das innere Rechteck (zu prüfendes)
+     * @param outer das äußere Rechteck (Referenz)
+     * @return {@code true}, wenn das innere vollständig im äußeren enthalten ist
+     */
+    private static boolean isFullyInside(Rectangle inner, Rectangle outer) {
+        Point2D[] innerCorners = getCorners(inner);
+        Point2D[] outerCorners = getCorners(outer);
+        final double EPSILON = 1;
+
+        for (Point2D corner : innerCorners) {
+            if (!pointInPolygon(corner, outerCorners, EPSILON)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Prüft, ob ein Punkt innerhalb eines (ggf. konvexen oder konkaven) Polygons
+     * liegt.
+     * Toleriert einen kleinen Fehlerbereich (epsilon) für Punkte nahe am Rand.
+     *
+     * @param point   der zu prüfende Punkt
+     * @param polygon Array der Eckpunkte des Polygons
+     * @param epsilon Toleranz für Rundungsfehler
+     * @return {@code true}, wenn der Punkt im Polygon liegt
+     */
+    private static boolean pointInPolygon(Point2D point, Point2D[] polygon, double epsilon) {
+        boolean inside = false;
+        int n = polygon.length;
+
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            double xi = polygon[i].getX(), yi = polygon[i].getY();
+            double xj = polygon[j].getX(), yj = polygon[j].getY();
+
+            if (point.distance(polygon[i]) < epsilon || point.distance(polygon[j]) < epsilon) {
+                return true;
+            }
+
+            boolean intersect = ((yi > point.getY()) != (yj > point.getY())) &&
+                    (point.getX() < (xj - xi) * (point.getY() - yi) / (yj - yi + epsilon) + xi);
+            if (intersect)
+                inside = !inside;
+        }
+
+        return inside;
+    }
 }

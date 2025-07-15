@@ -62,9 +62,9 @@ public class MoebelMenuView extends VBox {
                 "Vert. Wand");
 
         SchabloneView tuerSchablone = new SchabloneView(
-                new Fenster("Tür", 1000, 100, 15, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")), "Tür");
+                new Tuer("Tür", 1000, 100, 15, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")), "Tür");
         SchabloneView fensterSchablone = new SchabloneView(
-                new Fenster("Fenster", 1000, 90, 15, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")),
+                new Fenster("Fenster", 0, 90, 15, null, DEFAULTPOSITION, Paint.valueOf("#ff0000ff")),
                 "Fenster");
         schablonen.addAll(
                 Arrays.asList(
