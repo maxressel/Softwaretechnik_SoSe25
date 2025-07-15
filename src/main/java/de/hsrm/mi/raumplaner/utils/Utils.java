@@ -5,19 +5,13 @@ import java.util.function.Supplier;
 
 import de.hsrm.mi.raumplaner.commands.CommandManager;
 import de.hsrm.mi.raumplaner.commands.MoveCommand;
-import de.hsrm.mi.raumplaner.exceptions.ExceptionKeywords;
-import de.hsrm.mi.raumplaner.exceptions.MoveException;
-import de.hsrm.mi.raumplaner.exceptions.ResizeException;
-import de.hsrm.mi.raumplaner.exceptions.RotationException;
 import de.hsrm.mi.raumplaner.model.Fenster;
 import de.hsrm.mi.raumplaner.model.Grundriss;
-import de.hsrm.mi.raumplaner.model.Moebelstueck;
 import de.hsrm.mi.raumplaner.model.Position;
 import de.hsrm.mi.raumplaner.model.PositionableRectangle;
 import de.hsrm.mi.raumplaner.model.Rectangle;
 import de.hsrm.mi.raumplaner.model.Tuer;
 import de.hsrm.mi.raumplaner.model.Wand;
-import de.hsrm.mi.raumplaner.ui.GrundrissUI.GrundrissView;
 import de.hsrm.mi.raumplaner.ui.RectangleUI.RectangleView;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Point2D;
@@ -26,8 +20,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.util.Duration;
-import javafx.animation.PauseTransition;
-import javafx.geometry.Point2D;
 
 public class Utils {
     private Utils() {
@@ -86,9 +78,10 @@ public class Utils {
 
             oldPosition[0] = rectangleView.getLayoutX();
             oldPosition[1] = rectangleView.getLayoutY();
-            // rectangleView.toFront();
+
             Pane parent = (Pane) rectangleView.getParent();
             originalIndex[0] = parent.getChildren().indexOf(rectangleView);
+            rectangleView.toFront();
         });
 
         rectangleView.setOnMouseDragged(e -> {
