@@ -14,7 +14,7 @@ public class RaumplanerUI extends Application {
         Scene raumplanerScene = new Scene(raumplanerController.getRaumplanerView());
         raumplanerScene.getStylesheets().add(getClass().getResource("/styles.css").toExternalForm());
         primaryStage.setScene(raumplanerScene);
-        primaryStage.setTitle("BITTE MEHR RAM DOWNLOADEN");
+        primaryStage.setTitle("Schöner Wohnen");
         primaryStage.show();
     }
 
