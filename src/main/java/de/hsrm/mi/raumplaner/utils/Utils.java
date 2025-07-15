@@ -185,13 +185,7 @@ public class Utils {
                 // showInfo(parent, msg, 10, 10);
                 parent.getChildren().remove(rectangleView);
                 parent.getChildren().add(originalIndex[0], rectangleView);
-                try {
-                    throwException(ExceptionKeywords.MOVE, msg);
-                } catch (MoveException | ResizeException | RotationException e1) {
-                    e1.printStackTrace();
-                    System.err.println("Fehler: " + e1.getMessage());
-                }
-
+                System.err.println(msg);
             } else {
                 ((PositionableRectangle) m)
                         .setPosition(new Position((int) rectangleView.getLayoutX(), (int) rectangleView.getLayoutY()));
